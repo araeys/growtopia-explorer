@@ -193,7 +193,15 @@
       try {
         const value = JSON.parse(raw);
         if (!value || typeof value.items !== "object") return emptyState();
-        return { version: VERSION, items: { ...value.items } };
+        const items = { ...value.items };
+        // The clock starts over with every page load. A start from the last
+        // visit would keep the item frozen until the clock catches up.
+        for (const [itemId, playback] of Object.entries(items)) {
+          if (playback?.startedAtMs) {
+            items[itemId] = { ...playback, startedAtMs: 0 };
+          }
+        }
+        return { version: VERSION, items };
       } catch {
         return emptyState();
       }

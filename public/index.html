@@ -9,159 +9,148 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="stylesheet" href="styles.css?v=three-pane-studio-v3">
+  <link rel="stylesheet" href="styles.css?v=studio-v8">
 </head>
 <body>
+  <a class="skip-link" href="#main">Langsung ke isi</a>
   <div class="app-container">
-    <!-- Header -->
     <header class="app-header">
-      <div class="header-content">
+      <div class="header-bar">
         <div class="brand">
-          <div class="brand-icon"><img src="logo.png" alt="Logo" class="brand-logo-img"></div>
+          <img src="logo.png" alt="" class="brand-logo" width="48" height="48">
           <div>
-            <h1 class="brand-title">Growtopia <span class="accent-text">Sprite Explorer & Studio</span></h1>
-            <p class="brand-subtitle">Database 16,304 Item, GT World Planner & Set Studio Engine (v26)</p>
+            <h1 class="brand-title">Growtopia Explorer</h1>
+            <p class="brand-subtitle"><span id="total-items-badge">16,622</span> item, items.dat v27</p>
           </div>
         </div>
-
-        <div class="header-stats">
-          <div class="stat-badge">
-            <span class="stat-value" id="total-items-badge">16,304</span>
-            <span class="stat-label">Total Sprite</span>
+        <div class="header-status">
+          <div class="status-chip" id="gt-live-clock-badge" title="Jam server Growtopia (US Eastern)">
+            <i class="ico ico-clock"></i><strong id="gt-header-time-val">--:--:--</strong><span>GT time</span>
           </div>
-          <div class="stat-badge highlight">
-            <span class="stat-value" id="active-count-badge">16,304</span>
-            <span class="stat-label">Ditampilkan</span>
-          </div>
-          <div class="gt-live-stat-badge gt-clock-badge" id="gt-live-clock-badge" title="Official Growtopia Server Time (EDT / UTC-4)">
-            <span class="pulse-dot-cyan"></span> ⏱️ <strong id="gt-header-time-val">--:--:--</strong> <span class="badge-sub-label">GT Time</span>
-          </div>
-          <div class="gt-live-stat-badge" id="gt-live-online-badge">
-            <span class="pulse-dot-yellow"></span> <strong>Connecting...</strong>
-          </div>
+          <button class="status-chip" id="gt-live-online-badge" type="button" data-state="connecting">
+            <span class="status-dot"></span><strong>Nyambungin</strong>
+          </button>
         </div>
       </div>
-
-      <!-- Main Navigation Tabs -->
-      <nav class="main-tabs">
-        <button class="nav-tab active" id="tab-items-btn" data-tab="items">
-          🎮 Item Sprite Explorer
-        </button>
-        <button class="nav-tab" id="tab-sheets-btn" data-tab="sheets">
-          🖼️ Spritesheet Mentahan (<span id="total-sheets-nav-count">0</span> PNG)
-        </button>
-        <button class="nav-tab" id="tab-avatar-btn" data-tab="avatar">
-          🧍 GT Set Planner / Avatar Studio
-        </button>
-        <a class="nav-tab" id="tab-world-btn" href="world.html" target="_blank" rel="noopener" style="text-decoration:none;">
-          🌍 GT World Planner ↗
-        </a>
-        <button class="nav-tab" id="tab-audio-btn" data-tab="audio">
-          🎵 Audio & SFX Library (558)
-        </button>
-        <button class="nav-tab" id="tab-challenge-btn" data-tab="challenge">
-          🏆 Daily Challenge & Clash
-        </button>
-        <button class="nav-tab" id="tab-surgery-btn" data-tab="surgery">
-          🩺 Surgery Simulator
-        </button>
-        <button class="nav-tab" id="tab-renderworld-btn" data-tab="renderworld">
-          🌍 Render World Viewer
-        </button>
-        <button class="nav-tab" id="tab-news-btn" data-tab="news">
-          📰 Live News & Status
-        </button>
-        <button class="nav-tab" id="tab-import-btn" data-tab="import">
-          📥 Import Spritesheet Studio
-        </button>
+      <nav class="main-tabs" aria-label="Halaman">
+        <button class="nav-tab active" id="tab-items-btn" data-tab="items" type="button" aria-current="page"><i class="ico ico-box"></i>Items</button>
+        <button class="nav-tab" id="tab-sheets-btn" data-tab="sheets" type="button"><i class="ico ico-images"></i>Spritesheets<span class="nav-count" id="total-sheets-nav-count">2,011</span></button>
+        <button class="nav-tab" id="tab-avatar-btn" data-tab="avatar" type="button"><i class="ico ico-shirt"></i>Set Planner</button>
+        <a class="nav-tab" id="tab-world-btn" href="world.html" target="_blank" rel="noopener"><i class="ico ico-globe"></i>World Planner<i class="ico ico-external nav-external"></i><span class="sr-only">(buka tab baru)</span></a>
+        <button class="nav-tab" id="tab-audio-btn" data-tab="audio" type="button"><i class="ico ico-volume"></i>Audio</button>
+        <button class="nav-tab" id="tab-import-btn" data-tab="import" type="button"><i class="ico ico-file-up"></i>Import</button>
+        <button class="nav-tab" id="tab-challenge-btn" data-tab="challenge" type="button"><i class="ico ico-target"></i>Daily</button>
+        <button class="nav-tab" id="tab-surgery-btn" data-tab="surgery" type="button"><i class="ico ico-pulse"></i>Surgery</button>
+        <button class="nav-tab" id="tab-renderworld-btn" data-tab="renderworld" type="button"><i class="ico ico-map"></i>Render World</button>
+        <button class="nav-tab" id="tab-news-btn" data-tab="news" type="button"><i class="ico ico-news"></i>News</button>
       </nav>
     </header>
 
-    <!-- SECTION 1: Item Explorer View -->
-    <div id="view-items" class="view-section">
-      <!-- Controls & Filters Section -->
-      <section class="controls-section">
-        <div class="search-bar-container">
-          <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="search-input" placeholder="Cari nama item atau ID (contoh: World Lock, Dirt, #242)..." autocomplete="off">
-            <button id="clear-search" class="clear-btn" title="Hapus Pencarian">&times;</button>
+    <main id="main" tabindex="-1">
+    <!-- SECTION 1: Item Explorer -->
+    <section id="view-items" class="view-section" aria-label="Item Explorer">
+      <header class="page-scene" style="--scene:url('scenes/items.webp')">
+        <div class="page-scene-text">
+          <h2>Item Explorer</h2>
+          <p>Cari sprite item Growtopia, terus simpen PNG atau GIF-nya.</p>
+        </div>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="242" width="32" height="32" style="--x:3.4"></canvas>
+          <canvas class="scene-prop" data-item-id="596" width="32" height="32" style="--x:4.6"></canvas>
+          <canvas class="scene-prop" data-item-id="1614" width="32" height="32" style="--x:5.7"></canvas>
+          <canvas class="scene-prop" data-item-id="190" width="32" height="32" style="--x:6.7"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
+        </div>
+      </header>
+
+      <div class="browse-bar">
+        <div class="browse-row">
+          <div class="search-field">
+            <i class="ico ico-search"></i>
+            <label class="sr-only" for="search-input">Cari nama item atau ID</label>
+            <input type="text" id="search-input" placeholder="Cari nama item atau #ID" autocomplete="off" spellcheck="false">
+            <button id="clear-search" class="search-clear" type="button" aria-label="Hapus pencarian" hidden><i class="ico ico-x"></i></button>
           </div>
+          <label class="sr-only" for="sort-select">Urutkan</label>
+          <select id="sort-select" class="sp-select browse-sort">
+            <option value="id-desc">Terbaru dulu</option>
+            <option value="id-asc">ID terkecil dulu</option>
+            <option value="name-asc">Nama A ke Z</option>
+            <option value="name-desc">Nama Z ke A</option>
+          </select>
+          <button id="batch-zip-btn" class="sp-btn" type="button"><i class="ico ico-archive"></i><span class="btn-label">ZIP halaman ini</span></button>
         </div>
-
-        <!-- Categories & Anim/Static Pills -->
-        <div class="category-pills" id="category-pills">
-          <button class="pill active" data-cat="ALL">✨ Semua (<span class="cat-count">16,304</span>)</button>
-          <button class="pill pill-anim" data-cat="ANIMATED">🎞️ Animated (<span class="cat-count">1,640</span>)</button>
-          <button class="pill pill-static" data-cat="STATIC">🖼️ Non-Animated / Statis (<span class="cat-count">14,664</span>)</button>
-          <button class="pill" data-cat="Locks & Keys">🔒 Locks & Keys (<span class="cat-count">48</span>)</button>
-          <button class="pill" data-cat="Blocks & Building">🧱 Blocks & Building (<span class="cat-count">5,735</span>)</button>
-          <button class="pill" data-cat="Seeds">🌱 Seeds (<span class="cat-count">5,999</span>)</button>
-          <button class="pill" data-cat="Clothing & Cosmetics">👕 Clothing & Cosmetics (<span class="cat-count">4,000</span>)</button>
-          <button class="pill" data-cat="Tools & Weapons">⚔️ Tools & Weapons (<span class="cat-count">428</span>)</button>
-          <button class="pill" data-cat="Furniture & Doors">🚪 Furniture & Doors (<span class="cat-count">58</span>)</button>
-          <button class="pill" data-cat="Weather & Backgrounds">🌌 Weather & Backgrounds (<span class="cat-count">29</span>)</button>
-          <button class="pill" data-cat="Consumables & Currencies">🧪 Consumables (<span class="cat-count">7</span>)</button>
+        <div class="category-pills" id="category-pills" role="group" aria-label="Kategori item">
+          <button class="pill active" type="button" data-cat="ALL" aria-pressed="true"><i class="ico ico-grid"></i>Semua<span class="cat-count">16,622</span></button>
+          <button class="pill" type="button" data-cat="ANIMATED" aria-pressed="false"><i class="ico ico-film"></i>Animasi<span class="cat-count">537</span></button>
+          <button class="pill" type="button" data-cat="STATIC" aria-pressed="false"><i class="ico ico-image"></i>Statis<span class="cat-count">16,085</span></button>
+          <button class="pill" type="button" data-cat="Clothing &amp; Cosmetics" aria-pressed="false"><canvas class="gt-sprite" data-item-id="46" width="32" height="32"></canvas>Clothing<span class="cat-count">4,133</span></button>
+          <button class="pill" type="button" data-cat="Blocks &amp; Building" aria-pressed="false"><canvas class="gt-sprite" data-item-id="8" width="32" height="32"></canvas>Blocks<span class="cat-count">2,001</span></button>
+          <button class="pill" type="button" data-cat="Furniture &amp; Items" aria-pressed="false"><canvas class="gt-sprite" data-item-id="460" width="32" height="32"></canvas>Furniture<span class="cat-count">634</span></button>
+          <button class="pill" type="button" data-cat="Seeds" aria-pressed="false"><img class="gt-sprite" src="scenes/seed.png" alt="" width="16" height="16">Seeds<span class="cat-count">8,311</span></button>
+          <button class="pill" type="button" data-cat="Consumables &amp; Currencies" aria-pressed="false"><canvas class="gt-sprite" data-item-id="112" width="32" height="32"></canvas>Consumables<span class="cat-count">1,061</span></button>
+          <button class="pill" type="button" data-cat="Locks &amp; Keys" aria-pressed="false"><canvas class="gt-sprite" data-item-id="242" width="32" height="32"></canvas>Locks<span class="cat-count">46</span></button>
+          <button class="pill" type="button" data-cat="Weather &amp; Backgrounds" aria-pressed="false"><canvas class="gt-sprite" data-item-id="932" width="32" height="32"></canvas>Weather<span class="cat-count">351</span></button>
+          <button class="pill" type="button" data-cat="Doors &amp; Portals" aria-pressed="false"><canvas class="gt-sprite" data-item-id="12" width="32" height="32"></canvas>Doors<span class="cat-count">85</span></button>
         </div>
+      </div>
 
-        <!-- Options Toolbar -->
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <select id="sort-select" class="select-input">
-              <option value="id-desc">🔥 Item Terbaru (ID Terbesar)</option>
-              <option value="id-asc">ID Item (Terkecil - Terbesar)</option>
-              <option value="name-asc">Nama (A - Z)</option>
-              <option value="name-desc">Nama (Z - A)</option>
-            </select>
+      <div class="result-row">
+        <p class="result-count" aria-live="polite"><strong id="active-count-badge">16,622</strong> item<span id="pagination-info" class="result-range"></span></p>
+        <div class="pager">
+          <button id="prev-page" class="sp-btn sp-btn--small" type="button" disabled><i class="ico ico-left"></i>Prev</button>
+          <span id="page-num" class="page-num">1 / 208</span>
+          <button id="next-page" class="sp-btn sp-btn--small" type="button">Next<i class="ico ico-right"></i></button>
+        </div>
+      </div>
+      <div id="items-grid" class="items-grid"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <canvas class="gt-sprite" data-item-id="688" width="32" height="32"></canvas>
+        <h3>Itemnya nggak ketemu</h3>
+        <p>Coba kata lain, atau balikin kategorinya ke Semua.</p>
+      </div>
+      <div id="pager-bottom" class="pager pager--bottom">
+        <button class="sp-btn" type="button" data-page-step="-1"><i class="ico ico-left"></i>Prev</button>
+        <span class="page-num"></span>
+        <button class="sp-btn" type="button" data-page-step="1">Next<i class="ico ico-right"></i></button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Raw spritesheets -->
+    <section id="view-sheets" class="view-section hidden" aria-label="Spritesheets">
+      <header class="page-scene" style="--scene:url('scenes/sheets.webp')">
+        <div class="page-scene-text">
+          <h2>Spritesheets</h2>
+          <p>File gambar mentah dari game. Klik buat zoom atau muter sequence-nya.</p>
+        </div>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="3528" width="32" height="32" style="--x:3.4"></canvas>
+          <canvas class="scene-prop" data-item-id="3478" width="32" height="32" style="--x:4.5"></canvas>
+          <canvas class="scene-prop" data-item-id="3482" width="32" height="32" style="--x:5.4"></canvas>
+          <canvas class="scene-prop" data-item-id="1420" width="32" height="32" style="--x:6.6"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
+        </div>
+      </header>
+
+      <div class="browse-bar">
+        <div class="browse-row">
+          <div class="search-field">
+            <i class="ico ico-search"></i>
+            <label class="sr-only" for="sheet-search-input">Cari nama file spritesheet</label>
+            <input type="text" id="sheet-search-input" placeholder="Cari nama file, misal tiles_page1 atau player_hat" autocomplete="off" spellcheck="false">
+            <button id="sheet-clear-search" class="search-clear" type="button" aria-label="Hapus pencarian" hidden><i class="ico ico-x"></i></button>
           </div>
-
-          <div class="toolbar-right">
-            <button id="batch-zip-btn" class="pg-btn highlight-btn" title="Download Zip Kategori">📦 Batch ZIP Downloader</button>
-            <span class="pagination-info" id="pagination-info">Menampilkan 1 - 80 dari 16,304</span>
-            <div class="pagination-buttons">
-              <button id="prev-page" class="pg-btn" disabled>&larr; Prev</button>
-              <span id="page-num" class="page-num">1 / 204</span>
-              <button id="next-page" class="pg-btn">Next &rarr;</button>
-            </div>
-          </div>
+          <label class="sp-switch browse-switch"><input id="sheet-sequence-only" type="checkbox"><span></span>Sequence aja</label>
         </div>
-      </section>
-
-      <!-- Items Grid Container -->
-      <main class="grid-container">
-        <div id="items-grid" class="items-grid"></div>
-        <div id="empty-state" class="empty-state hidden">
-          <div class="empty-icon">🔍</div>
-          <h3>Item Tidak Ditemukan</h3>
-          <p>Coba gunakan kata kunci atau filter pencarian yang berbeda.</p>
-        </div>
-      </main>
-    </div>
-
-    <!-- SECTION 2: Mentahan Spritesheet View -->
-    <div id="view-sheets" class="view-section hidden">
-      <section class="controls-section">
-        <div class="search-bar-container">
-          <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="sheet-search-input" placeholder="Cari mentahan tilesheet (contoh: bt_mov, blogox, tiles_page1, player_cosmetics)..." autocomplete="off">
-            <button id="sheet-clear-search" class="clear-btn" title="Hapus Pencarian">&times;</button>
-          </div>
-        </div>
-        <div class="toolbar">
-          <span class="pagination-info" id="sheet-info-text">Total 852 File Tilesheet Mentahan PNG</span>
-        </div>
-      </section>
-
-      <main class="grid-container">
-        <div id="sheets-grid" class="sheets-grid"></div>
-        <div id="sheet-empty-state" class="empty-state hidden">
-          <div class="empty-icon">🖼️</div>
-          <h3>Tilesheet Tidak Ditemukan</h3>
-          <p>Coba gunakan kata kunci nama file tilesheet yang berbeda.</p>
-        </div>
-      </main>
-    </div>
+      </div>
+      <div class="result-row"><p class="result-count" id="sheet-info-text" aria-live="polite"></p></div>
+      <div id="sheets-grid" class="sheets-grid"></div>
+      <div id="sheet-empty-state" class="empty-state hidden">
+        <canvas class="gt-sprite" data-item-id="688" width="32" height="32"></canvas>
+        <h3>File-nya nggak ketemu</h3>
+        <p>Coba potongan nama yang lebih pendek.</p>
+      </div>
+    </section>
 
     <!-- SECTION 3: GT Set Planner Avatar Studio -->
     <div id="view-avatar" class="view-section hidden">
@@ -169,188 +158,141 @@
         <header class="avatar-command-bar" aria-label="Set commands">
           <label class="avatar-set-name-field" for="set-name-input">
             <span>Set name</span>
-            <input type="text" id="set-name-input" class="set-name-input" placeholder="Unnamed Set" maxlength="48" autocomplete="off">
+            <input type="text" id="set-name-input" class="set-name-input" placeholder="Unnamed set" maxlength="48" autocomplete="off">
           </label>
           <div class="avatar-command-actions">
-            <button id="avatar-save-set" class="btn btn-cyan" type="button"><span>💾</span> Save</button>
-            <button id="avatar-saved-sets-toggle" class="btn btn-secondary" type="button" aria-expanded="false" aria-controls="saved-sets-panel"><span>📁</span> Saved Sets</button>
-            <button id="avatar-set-menu-toggle" class="btn btn-secondary avatar-menu-toggle" type="button" aria-expanded="false" aria-controls="avatar-set-menu"><span>⚙️</span> More ▾</button>
+            <button id="avatar-save-set" class="sp-btn sp-btn--primary" type="button"><i class="ico ico-save"></i>Save</button>
+            <button id="avatar-saved-sets-toggle" class="sp-btn" type="button" aria-expanded="false" aria-controls="saved-sets-panel"><i class="ico ico-folder"></i>Saved sets<span id="saved-sets-count" class="sp-count">0</span></button>
+            <button id="avatar-set-menu-toggle" class="sp-btn" type="button" aria-expanded="false" aria-controls="avatar-set-menu"><i class="ico ico-more"></i>More</button>
           </div>
           <div id="avatar-set-menu" class="avatar-set-menu" hidden>
-            <button id="avatar-randomize" class="avatar-menu-action" type="button"><span>🎲</span> Random Set</button>
-            <button id="avatar-reset" class="avatar-menu-action avatar-menu-danger" type="button"><span>🧹</span> Reset Set</button>
-            <button id="avatar-reset-all-positions" class="avatar-menu-action avatar-menu-danger" type="button"><span>🎯</span> Reset Positions</button>
+            <button id="avatar-export-set" class="avatar-menu-action" type="button"><i class="ico ico-download"></i>Export set (JSON)</button>
+            <button id="avatar-import-set" class="avatar-menu-action" type="button"><i class="ico ico-upload"></i>Import set (JSON)</button>
             <div class="avatar-menu-separator" role="separator"></div>
-            <button id="avatar-export-set" class="avatar-menu-action" type="button"><span>📦</span> Export Set JSON</button>
-            <button id="avatar-import-set" class="avatar-menu-action" type="button"><span>📥</span> Import Set JSON</button>
+            <button id="avatar-reset-all-positions" class="avatar-menu-action avatar-menu-danger" type="button"><i class="ico ico-move"></i>Reset every moved item</button>
             <input type="file" id="avatar-import-file" accept=".json" hidden>
           </div>
           <div id="saved-sets-panel" class="saved-sets-panel" hidden>
-            <div class="saved-sets-header">
-              <span class="saved-sets-title">Saved Sets</span>
-              <span id="saved-sets-count" class="saved-sets-count">0 saved</span>
-            </div>
+            <div class="saved-sets-title">Saved sets</div>
             <div id="saved-sets-list" class="saved-sets-list"></div>
           </div>
         </header>
 
-        <div class="avatar-workspace-tabs" role="tablist" aria-label="Workspace panel">
-          <button class="avatar-workspace-tab" type="button" role="tab" data-workspace-tab="wearables" aria-selected="true"><span>👕</span> Wearables</button>
-          <button class="avatar-workspace-tab" type="button" role="tab" data-workspace-tab="inspector" aria-selected="false"><span>🔍</span> Inspector</button>
-        </div>
-
         <div class="avatar-studio-grid">
           <section id="avatar-inventory-pane" class="avatar-inventory-pane" aria-label="Wearable inventory">
             <div class="avatar-inventory-header">
-              <div><span class="avatar-tools-kicker">Growtopia catalog</span><h3>Wearable Inventory</h3></div>
+              <h3>Wearables</h3>
+              <div id="avatar-catalog-status" class="avatar-catalog-status" role="status"></div>
             </div>
             <div class="avatar-inventory-toolbar">
-              <label class="avatar-inventory-search"><span class="sr-only">Search wearable name or item ID</span><input id="avatar-inventory-query" type="search" placeholder="Search name or #ID" autocomplete="off"></label>
-              <label><span class="sr-only">Filter inventory slot</span><select id="avatar-inventory-slot"><option value="All">All slots</option></select></label>
-              <button id="avatar-inventory-clear" class="btn btn-secondary" type="button"><span>🧹</span> Clear</button>
+              <label class="avatar-inventory-search"><i class="ico ico-search"></i><span class="sr-only">Search wearable name or item ID</span><input id="avatar-inventory-query" type="search" placeholder="Search name or #ID" autocomplete="off"></label>
+              <button id="avatar-inventory-clear" class="sp-btn sp-btn--quiet" type="button" hidden><i class="ico ico-x"></i>Clear</button>
             </div>
-            <div id="avatar-catalog-status" class="avatar-catalog-status" role="status"></div>
-            <div id="avatar-inventory-count" class="avatar-inventory-count"></div>
-            <div id="avatar-inventory-grid" class="avatar-inventory-grid"></div>
-            <button id="avatar-inventory-sentinel" class="avatar-inventory-sentinel" type="button">Load more items</button>
+            <div class="avatar-new">
+              <button id="avatar-new-toggle" class="avatar-new-toggle" type="button" aria-expanded="false" aria-controls="avatar-new-groups"><i class="ico ico-star"></i>New items<span class="sp-count">0</span><i class="ico ico-down"></i></button>
+              <div id="avatar-new-groups" class="avatar-new-groups" role="group" aria-label="New item groups" hidden></div>
+            </div>
+            <div id="avatar-inventory-slot" class="avatar-slot-rail" role="radiogroup" aria-label="Filter by slot"></div>
+            <div class="avatar-inventory-meta">
+              <div id="avatar-inventory-count" class="avatar-inventory-count"></div>
+              <label class="sp-switch"><input id="avatar-inventory-animated" type="checkbox"><span></span>Animated only</label>
+            </div>
+            <div class="avatar-inventory-scroll">
+              <div id="avatar-inventory-grid" class="avatar-inventory-grid"></div>
+              <button id="avatar-inventory-sentinel" class="avatar-inventory-sentinel" type="button">Load more items</button>
+            </div>
           </section>
 
           <section id="avatar-preview-pane" class="avatar-preview-pane" aria-label="Avatar preview">
             <div class="avatar-stage-toolbar">
-              <div><span class="avatar-tools-kicker">Live preview</span><h3>Your Set</h3></div>
-              <div class="avatar-zoom-controls" aria-label="Canvas Zoom Controls">
-                <button id="avatar-zoom-out" class="avatar-zoom-btn" type="button" title="Zoom Out (−)" aria-label="Zoom out">−</button>
-                <button id="avatar-zoom-reset" class="avatar-zoom-btn avatar-zoom-val" type="button" title="Reset Zoom (100%)" aria-label="Reset zoom">100%</button>
-                <button id="avatar-zoom-in" class="avatar-zoom-btn" type="button" title="Zoom In (+)" aria-label="Zoom in">+</button>
+              <h3>Your set<span id="avatar-equipped-count" class="sp-count">0/10</span></h3>
+              <div class="avatar-stage-actions">
+                <button id="avatar-punch-toggle" class="sp-btn sp-btn--small" type="button" aria-pressed="false" title="Punch pose"><i class="ico ico-fist"></i>Punch</button>
+                <button id="avatar-randomize" class="sp-btn sp-btn--small" type="button"><i class="ico ico-dice"></i>Random</button>
+                <button id="avatar-reset" class="sp-btn sp-btn--small" type="button"><i class="ico ico-reset"></i>Reset</button>
               </div>
             </div>
-            <div class="avatar-canvas-box" id="avatar-canvas-box">
+            <div class="avatar-canvas-box" id="avatar-canvas-box" data-backdrop="night">
               <canvas id="avatar-canvas" width="384" height="384"></canvas>
-              <span class="preview-zoom-label">Pixel-Perfect GT Character (4x Scale)</span>
+              <div id="avatar-moved-note" class="avatar-moved-note" hidden>
+                <span></span><button type="button">Put back</button>
+              </div>
+              <div class="avatar-backdrop-picker" role="group" aria-label="Preview backdrop">
+                <button type="button" data-backdrop="night" aria-label="Night backdrop" title="Night"></button>
+                <button type="button" data-backdrop="day" aria-label="Day backdrop" title="Day"></button>
+                <button type="button" data-backdrop="holiday" aria-label="Holiday Haven backdrop" title="Holiday Haven"></button>
+                <button type="button" data-backdrop="none" aria-label="Transparent backdrop" title="Transparent"></button>
+              </div>
+              <div class="avatar-zoom-controls" role="group" aria-label="Preview zoom">
+                <button id="avatar-zoom-out" type="button" title="Zoom out" aria-label="Zoom out"><i class="ico ico-minus"></i></button>
+                <button id="avatar-zoom-reset" type="button" title="Fit the whole set">Fit</button>
+                <button id="avatar-zoom-in" type="button" title="Zoom in" aria-label="Zoom in"><i class="ico ico-plus"></i></button>
+              </div>
             </div>
-            <div id="equipped-items-bar" class="equipped-items-bar"></div>
+            <div id="equipped-items-bar" class="equipped-items-bar" role="group" aria-label="Equipped items"></div>
           </section>
 
+          <div class="avatar-workspace-tabs" role="tablist" aria-label="Workspace panel">
+            <button class="avatar-workspace-tab" type="button" role="tab" data-workspace-tab="wearables" aria-selected="true"><i class="ico ico-shirt"></i>Wearables</button>
+            <button class="avatar-workspace-tab" type="button" role="tab" data-workspace-tab="inspector" aria-selected="false"><i class="ico ico-sliders"></i>Adjust</button>
+          </div>
+
           <aside id="avatar-inspector-pane" class="avatar-inspector-pane" aria-label="Avatar inspector">
-            <div class="avatar-inspector-heading"><div><span class="avatar-tools-kicker">Contextual controls</span><h3>Inspector</h3></div></div>
             <div id="avatar-inspector-tabs" class="avatar-inspector-tabs" role="tablist" aria-label="Avatar inspector">
-              <button class="avatar-inspector-tab" type="button" role="tab" data-inspector-tab="item" aria-controls="avatar-inspector-item" aria-selected="true"><span>🎒</span> Item</button>
-              <button class="avatar-inspector-tab" type="button" role="tab" data-inspector-tab="look" aria-controls="avatar-inspector-look" aria-selected="false" tabindex="-1"><span>👁️</span> Look</button>
-              <button class="avatar-inspector-tab" type="button" role="tab" data-inspector-tab="export" aria-controls="avatar-inspector-export" aria-selected="false" tabindex="-1"><span>📤</span> Export</button>
+              <button class="avatar-inspector-tab" type="button" role="tab" data-inspector-tab="item" aria-controls="avatar-inspector-item" aria-selected="true"><i class="ico ico-sliders"></i>Item</button>
+              <button class="avatar-inspector-tab" type="button" role="tab" data-inspector-tab="look" aria-controls="avatar-inspector-look" aria-selected="false" tabindex="-1"><i class="ico ico-smile"></i>Look</button>
+              <button class="avatar-inspector-tab" type="button" role="tab" data-inspector-tab="export" aria-controls="avatar-inspector-export" aria-selected="false" tabindex="-1"><i class="ico ico-download"></i>Export</button>
             </div>
 
             <div class="avatar-inspector-body">
               <section id="avatar-inspector-item" class="avatar-inspector-panel" role="tabpanel" data-inspector-panel="item">
-                <div id="avatar-active-target" class="avatar-active-target" role="status">Select an equipped item to adjust it</div>
-                <div class="avatar-position-tool"><div class="group-label">Selected Item Position</div><div id="avatar-active-position-controls"></div></div>
-                <div class="avatar-sequence-tool"><div class="group-label">Selected Item Sequence</div><div id="avatar-active-sequence-controls"></div></div>
+                <div id="avatar-active-target" class="avatar-active-target"></div>
+                <div class="avatar-position-tool"><div class="group-label">Position</div><div id="avatar-active-position-controls"></div></div>
+                <div class="avatar-sequence-tool"><div class="group-label">Animation</div><div id="avatar-active-sequence-controls"></div></div>
               </section>
 
               <section id="avatar-inspector-look" class="avatar-inspector-panel" role="tabpanel" data-inspector-panel="look" hidden>
-                <div class="customizer-group"><div class="group-label">Skin Colors</div><div id="skin-tones-grid" class="skin-tones-grid"></div></div>
-                <div class="customizer-group"><div class="group-label">Facial Expressions</div><div id="expressions-grid" class="expressions-grid"></div></div>
+                <div class="customizer-group"><div class="group-label">Skin color</div><div id="skin-tones-grid" class="skin-tones-grid"></div></div>
+                <div class="customizer-group"><div class="group-label">Expression</div><div id="expressions-grid" class="expressions-grid"></div></div>
                 <div class="customizer-group">
-                  <div class="group-label">Body Mode</div>
-                  <div class="naked-body-container"><button id="naked-body-toggle" class="naked-body-btn" type="button"><img src="Base Set GT/Body Naked.png" alt="" class="naked-body-icon" width="24" height="24"><span class="naked-body-label">Naked Body</span></button></div>
+                  <div class="group-label">Body</div>
+                  <button id="naked-body-toggle" class="naked-body-btn" type="button" aria-pressed="false"><img src="Base Set GT/Body Naked.png" alt="" class="naked-body-icon" width="32" height="32"><span class="naked-body-label">Naked body</span></button>
                 </div>
               </section>
 
               <section id="avatar-inspector-export" class="avatar-inspector-panel" role="tabpanel" data-inspector-panel="export" hidden>
                 <div class="avatar-export-actions" aria-label="Export controls">
-                  
-                  <!-- Scale / Upscale Resolution Selector -->
                   <div class="avatar-export-card">
-                    <div class="avatar-export-card-header">
-                      <span class="export-card-title">🔍 Resolusi Gambar (Upscale)</span>
-                      <span class="export-card-badge">PNG Export</span>
-                    </div>
-                    <div class="avatar-export-scale-row" style="margin-top: 6px;">
-                      <select id="avatar-export-scale" class="select-input-sm" style="width: 100%; padding: 8px 10px; font-weight: 600; background: #0f172a; color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 6px;">
-                        <option value="1">1× Original (384 × 384 px)</option>
-                        <option value="2" selected>2× HD (768 × 768 px)</option>
-                        <option value="3">3× Ultra HD (1152 × 1152 px)</option>
-                        <option value="4">4× 4K Super Res (1536 × 1536 px)</option>
-                      </select>
-                    </div>
-                    <p class="export-card-desc" style="margin: 6px 0 0; font-size: 0.72rem; color: #94a3b8;">
-                      Pilih skala ukuran pixel untuk ekspor PNG karakter. Menggunakan <em>pixel-perfect nearest-neighbor scaling</em> tanpa buram.
-                    </p>
+                    <label class="group-label" for="avatar-export-scale">Character PNG</label>
+                    <select id="avatar-export-scale" class="sp-select">
+                      <option value="1">1× · 384 × 384 px</option>
+                      <option value="2" selected>2× · 768 × 768 px</option>
+                      <option value="3">3× · 1152 × 1152 px</option>
+                      <option value="4">4× · 1536 × 1536 px</option>
+                    </select>
+                    <button id="avatar-download-png" class="sp-btn sp-btn--primary avatar-primary-export" type="button"><i class="ico ico-image"></i>Download PNG</button>
+                    <p class="export-card-desc">Background-nya transparan, pixel-nya tetep tajem di semua ukuran.</p>
                   </div>
 
-                  <!-- 1. Full Character Set PNG -->
-                  <div class="avatar-export-card">
-                    <div class="avatar-export-card-header">
-                      <span class="export-card-title">📸 Full Character PNG</span>
-                    </div>
-                    <p class="export-card-desc">
-                      Mengunduh satu gambar utuh karakter avatar lengkap beserta seluruh item, ekspresi wajah, dan warna kulit yang sedang dipakai dalam format PNG transparan.
-                    </p>
-                    <button id="avatar-download-png" class="btn btn-primary avatar-primary-export" type="button" style="width: 100%; margin-top: 8px;">
-                      ⬇️ Download Set PNG
-                    </button>
-                  </div>
-
-                  <!-- 2. Advanced Layer & Sequence Exports -->
                   <details class="avatar-export-more" open>
                     <summary class="avatar-export-more-summary">Advanced exports</summary>
                     <div class="avatar-export-more-list">
-
-                      <!-- Separate Layers ZIP -->
-                      <div class="avatar-export-subcard">
-                        <div class="subcard-header">
-                          <span class="subcard-title">📂 Separate Layers ZIP</span>
-                          <span class="subcard-tag">Design / Edit</span>
-                        </div>
-                        <p class="export-card-desc">
-                          Mengekstrak setiap bagian tubuh dan pakaian (Hat, Hair, Shirt, Pants, Hand, dll.) menjadi file PNG terpisah 192×192 px + file <code>layers.json</code>, siap diedit di Photoshop / Affinity / Aseprite.
-                        </p>
-                        <button id="avatar-download-layers" class="btn btn-green btn-sm" type="button" style="width: 100%; margin-top: 6px;">
-                          📦 Download Separate Layers ZIP
-                        </button>
+                      <div class="avatar-export-row">
+                        <button id="avatar-download-layers" class="sp-btn" type="button"><i class="ico ico-layers"></i>Separate layers (ZIP)</button>
+                        <p class="export-card-desc">Tiap bagian badan dan item jadi PNG sendiri, plus <code>layers.json</code>. Buat diedit di Photoshop atau Aseprite.</p>
                       </div>
-
-                      <!-- Selected Sequence ZIP -->
-                      <div class="avatar-export-subcard">
-                        <div class="subcard-header">
-                          <span class="subcard-title">🎞️ Selected Item Sequence ZIP</span>
-                          <span class="subcard-tag">Single Anim</span>
-                        </div>
-                        <p class="export-card-desc">
-                          Mengekspor seluruh frame animasi dari 1 item animasi yang sedang kamu pilih (misal: sayap mengepak, efek aura berputar).
-                        </p>
-                        <button id="avatar-download-selected-sequence" class="btn btn-purple btn-sm" type="button" style="width: 100%; margin-top: 6px;">
-                          🎞️ Download Selected Sequence ZIP
-                        </button>
+                      <div class="avatar-export-row">
+                        <button id="avatar-download-selected-sequence" class="sp-btn" type="button"><i class="ico ico-film"></i>Selected item frames (ZIP)</button>
+                        <p class="export-card-desc">Semua frame dari item animasi yang lagi dipilih.</p>
                       </div>
-
-                      <!-- All Equipped Sequences ZIP -->
-                      <div class="avatar-export-subcard">
-                        <div class="subcard-header">
-                          <span class="subcard-title">🎬 All Equipped Sequences ZIP</span>
-                          <span class="subcard-tag">Full Anim Pack</span>
-                        </div>
-                        <p class="export-card-desc">
-                          Mengekspor semua rangkaian frame animasi dari SELURUH item bergerak yang sedang dipakai karakter dalam satu paket ZIP terstruktur.
-                        </p>
-                        <button id="avatar-download-all-sequences" class="btn btn-green btn-sm" type="button" style="width: 100%; margin-top: 6px;">
-                          🎬 Download All Equipped Sequences ZIP
-                        </button>
+                      <div class="avatar-export-row">
+                        <button id="avatar-download-all-sequences" class="sp-btn" type="button"><i class="ico ico-film"></i>All animated items (ZIP)</button>
+                        <p class="export-card-desc">Frame dari semua item animasi yang lagi dipakai.</p>
                       </div>
-
-                      <!-- Export Set JSON -->
-                      <div class="avatar-export-subcard">
-                        <div class="subcard-header">
-                          <span class="subcard-title">💾 Outfit Config JSON</span>
-                          <span class="subcard-tag">Backup / Share</span>
-                        </div>
-                        <p class="export-card-desc">
-                          Menyimpan data susunan outfit (Item IDs, warna kulit, ekspresi wajah, offset posisi) ke file JSON agar bisa di-share atau di-import kembali.
-                        </p>
-                        <button id="avatar-export-set-card-btn" class="btn btn-secondary btn-sm" type="button" style="width: 100%; margin-top: 6px;">
-                          💾 Export Set JSON
-                        </button>
+                      <div class="avatar-export-row">
+                        <button id="avatar-export-set-card-btn" class="sp-btn" type="button"><i class="ico ico-download"></i>Set file (JSON)</button>
+                        <p class="export-card-desc">Simpen item, posisi, warna kulit, sama ekspresinya. Bisa di-import lagi kapan aja.</p>
                       </div>
-
                     </div>
                   </details>
                 </div>
@@ -362,676 +304,299 @@
       </div>
     </div>
 
-    <!-- SECTION 4: Audio & SFX Library -->
-    <div id="view-audio" class="view-section hidden">
-      <section class="controls-section">
-        <div class="search-bar-container">
-          <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="audio-search-input" placeholder="Cari efek suara (contoh: punch, break, piano, surgery, lock)..." autocomplete="off">
-            <button id="audio-clear-search" class="clear-btn" title="Hapus Pencarian">&times;</button>
+    <!-- SECTION 4: Audio library -->
+    <section id="view-audio" class="view-section hidden" aria-label="Audio dan SFX">
+      <header class="page-scene" style="--scene:url('scenes/audio.webp')">
+        <div class="page-scene-text">
+          <h2>Audio &amp; SFX</h2>
+          <p>558 suara asli dari game. Dengerin dulu, simpen kalo cocok.</p>
+        </div>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="2282" width="32" height="32" style="--x:3.4"></canvas>
+          <canvas class="scene-prop" data-item-id="246" width="32" height="32" style="--x:4.6"></canvas>
+          <canvas class="scene-prop" data-item-id="64" width="32" height="32" style="--x:5.7"></canvas>
+          <canvas class="scene-prop" data-item-id="420" width="32" height="32" style="--x:6.8;--y:0.35"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
+        </div>
+      </header>
+
+      <div class="browse-bar">
+        <div class="browse-row">
+          <div class="search-field">
+            <i class="ico ico-search"></i>
+            <label class="sr-only" for="audio-search-input">Cari nama suara</label>
+            <input type="text" id="audio-search-input" placeholder="Cari suara, misal punch" autocomplete="off" spellcheck="false">
+            <button id="audio-clear-search" class="search-clear" type="button" aria-label="Hapus pencarian" hidden><i class="ico ico-x"></i></button>
           </div>
         </div>
-
-        <div class="category-pills" id="audio-category-pills">
-          <button class="pill active" data-audiocat="ALL">✨ Semua Suara (558)</button>
-          <button class="pill" data-audiocat="Music Notes">🎵 Not Musik Piano/Drums (269)</button>
-          <button class="pill" data-audiocat="Actions & Impacts">💥 Actions & Impacts</button>
-          <button class="pill" data-audiocat="Locks & Doors">🔒 Locks & Doors</button>
-          <button class="pill" data-audiocat="Items & Currency">🧪 Items & Gems</button>
-        </div>
-
-        <div class="toolbar">
-          <span class="pagination-info" id="audio-info-text">Menampilkan 558 Efek Suara Growtopia</span>
-        </div>
-      </section>
-
-      <main class="grid-container">
-        <div id="audio-grid" class="audio-grid"></div>
-        <div id="audio-empty-state" class="empty-state hidden">
-          <div class="empty-icon">🎵</div>
-          <h3>Suara Tidak Ditemukan</h3>
-          <p>Coba gunakan kata kunci pencarian efek suara yang lain.</p>
-        </div>
-      </main>
-    </div>
-
-    <!-- SECTION 6: Import Spritesheet Studio -->
-    <div id="view-import" class="view-section hidden">
-      <div class="import-studio-card">
-        <div class="import-header">
-          <h2>📥 Import Spritesheet & Custom Preview Studio</h2>
-          <p>Upload file custom PNG / Spritesheet milikmu, atur custom resize preview, dan convert ke GIF animasi tanpa glitch / bug!</p>
-        </div>
-
-        <!-- Drag & Drop Upload Zone -->
-        <div class="upload-dropzone" id="upload-dropzone">
-          <input type="file" id="import-file-input" accept="image/png, image/jpeg, image/webp" class="hidden-file-input" style="display:none;">
-          <div class="dropzone-content">
-            <span class="dropzone-icon" style="font-size:40px; display:block; margin-bottom:8px;">📁</span>
-            <h3>Drag & Drop File Spritesheet / PNG Di Sini</h3>
-            <p style="margin: 8px 0;">atau <button id="btn-browse-file" class="btn btn-primary btn-sm">Pilih File dari Komputer</button></p>
-            <span class="dropzone-hint" style="font-size:0.8rem; color:var(--text-muted);">Format yang didukung: PNG, JPEG, WEBP (Animasi & Statis)</span>
-          </div>
-        </div>
-
-        <!-- Workspace Preview & Controls (Visible when file imported) -->
-        <div id="import-workspace" class="import-workspace hidden">
-          <div class="import-toolbar-bar">
-            <div class="file-meta-info">
-              <span class="file-name-tag" id="import-filename-tag">custom_sheet.png</span>
-              <span class="file-dim-tag" id="import-dim-tag">0 x 0 px</span>
-            </div>
-
-            <!-- Custom Resize Preview Controls -->
-            <div class="resize-controls-group">
-              <label for="import-scale-slider">Custom Resize Preview:</label>
-              <input type="range" id="import-scale-slider" min="1" max="10" value="4" step="0.5">
-              <span id="import-scale-val" class="scale-val-badge">4x Scale</span>
-
-              <div class="preset-scale-btns">
-                <button class="btn-scale-chip" data-scale="1">1x</button>
-                <button class="btn-scale-chip" data-scale="2">2x</button>
-                <button class="btn-scale-chip active" data-scale="4">4x</button>
-                <button class="btn-scale-chip" data-scale="8">8x</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="import-dual-grid">
-            <!-- Left: Full Spritesheet Custom Resize Viewport -->
-            <div class="import-box-card">
-              <h3>🖼️ Live Spritesheet Preview</h3>
-              <div class="import-canvas-viewport">
-                <canvas id="import-preview-canvas"></canvas>
-              </div>
-            </div>
-
-            <!-- Right: Sequence Animation & GIF Converter Studio -->
-            <div class="import-box-card">
-              <h3>🎞️ Sequence GIF Generator Studio</h3>
-              
-              <div class="anim-preview-viewport">
-                <canvas id="import-anim-canvas" width="128" height="128"></canvas>
-                <span id="import-frame-status" class="frame-status-tag">Frame 1 dari 16</span>
-              </div>
-
-              <!-- GIF & Animation Settings with Number Inputs -->
-              <div class="gif-settings-panel">
-                <div class="setting-field">
-                  <label for="import-frame-size">Ukuran Crop Tile (px):</label>
-                  <input type="number" id="import-frame-size" value="32" min="8" max="1024" step="8" class="number-input">
-                </div>
-
-                <div class="setting-field">
-                  <label for="import-frame-count">Jumlah Frame:</label>
-                  <input type="number" id="import-frame-count" value="8" min="1" max="256" step="1" class="number-input">
-                </div>
-
-                <div class="setting-field">
-                  <label for="import-delay-ms">Kecepatan Delay (ms):</label>
-                  <input type="number" id="import-delay-ms" value="150" min="10" max="3000" step="10" class="number-input">
-                </div>
-
-                <div class="setting-field">
-                  <label for="import-export-scale">Export Scale Zoom (1x - 16x):</label>
-                  <input type="number" id="import-export-scale" value="4" min="1" max="16" step="1" class="number-input">
-                  <span id="import-out-resolution" class="out-res-tag">Output: 128 x 128 px</span>
-                </div>
-              </div>
-
-              <div class="import-action-buttons">
-                <button id="import-play-btn" class="btn btn-purple">▶ Play Preview</button>
-                <button id="import-convert-gif-btn" class="btn btn-success">🎞️ Convert Animated GIF</button>
-                <button id="import-convert-png-seq-btn" class="btn btn-primary">🖼️ Convert PNG Sequence</button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="category-pills" id="audio-category-pills" role="group" aria-label="Kategori suara"></div>
       </div>
-    </div>
-
-    <!-- Item Inspector Modal -->
-    <div id="modal-overlay" class="modal-overlay hidden">
-      <div class="modal-card">
-        <button id="modal-close" class="modal-close-btn">&times;</button>
-        <div class="modal-header">
-          <span class="modal-badge" id="modal-cat-badge">Category</span>
-          <h2 id="modal-title" class="modal-item-title">Item Name</h2>
-          <span class="modal-id-tag" id="modal-id-tag">ID: #0</span>
-        </div>
-        
-        <div class="modal-body">
-          <div class="modal-preview-box">
-            <canvas id="modal-canvas" width="32" height="32"></canvas>
-            <span class="preview-zoom-label" id="modal-frame-indicator">Frame 1 dari 1 (4x Zoom)</span>
-            
-            <div class="anim-controls">
-              <button id="anim-play-btn" class="anim-btn" title="Play/Pause Animasi">▶ Play</button>
-              <div class="frame-select-group">
-                <label for="frame-count-select">Jumlah Frame:</label>
-                <select id="frame-count-select" class="select-input-sm">
-                  <option value="1">1 Frame (Static)</option>
-                  <option value="2">2 Frames</option>
-                  <option value="4" selected>4 Frames</option>
-                  <option value="6">6 Frames</option>
-                  <option value="8">8 Frames</option>
-                </select>
-              </div>
-            </div>
-            
-            <div class="frame-slider-container">
-              <input type="range" id="frame-slider" min="0" max="3" value="0" step="1">
-            </div>
-          </div>
-
-          <div class="modal-details">
-            <div class="detail-row">
-              <span class="detail-label">Tilesheet Texture:</span>
-              <span class="detail-val" id="modal-texture">tiles_page1.png</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Base Grid Coordinates:</span>
-              <span class="detail-val" id="modal-coords">X: 0, Y: 0 (32x32px)</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Action Type Code:</span>
-              <span class="detail-val" id="modal-action">0</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Status Animasi:</span>
-              <span class="detail-val" id="modal-anim-status">Static (Non-Animated)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-actions-container">
-          <div class="action-btn-group">
-            <button id="modal-download-btn" class="btn btn-primary">
-              <span>💾</span> Download Sprite PNG
-            </button>
-            <button id="modal-gif-btn" class="btn btn-purple">
-              <span>🎞️</span> Convert to Animated GIF
-            </button>
-            <button id="modal-extract-frames-btn" class="btn btn-primary">
-              <span>🖼️</span> Extract Frame 1 - dst (PNG)
-            </button>
-            <button id="modal-copy-btn" class="btn btn-secondary">
-              <span>📋</span> Salin Metadata
-            </button>
-          </div>
-        </div>
+      <div class="result-row"><p class="result-count" id="audio-info-text" aria-live="polite"></p></div>
+      <div id="audio-grid" class="audio-grid"></div>
+      <div id="audio-empty-state" class="empty-state hidden">
+        <canvas class="gt-sprite" data-item-id="688" width="32" height="32"></canvas>
+        <h3>Suaranya nggak ketemu</h3>
+        <p>Coba kata lain, kebanyakan nama file-nya Inggris.</p>
       </div>
-    </div>
+    </section>
 
-    <!-- SECTION 4: Audio & SFX Library -->
-    <div id="view-audio" class="view-section hidden">
-      <section class="controls-section">
-        <div class="search-bar-container">
-          <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="audio-search-input" placeholder="Cari efek suara (contoh: punch, break, piano, surgery, lock)..." autocomplete="off">
-            <button id="audio-clear-search" class="clear-btn" title="Hapus Pencarian">&times;</button>
-          </div>
+    <!-- SECTION 5: Import Studio -->
+    <section id="view-import" class="view-section hidden" aria-label="Import Studio">
+      <header class="page-scene" style="--scene:url('scenes/import.webp')">
+        <div class="page-scene-text">
+          <h2>Import Studio</h2>
+          <p>Masukin spritesheet sendiri, atur frame-nya, jadiin GIF atau PNG.</p>
         </div>
-
-        <div class="category-pills" id="audio-category-pills">
-          <button class="pill active" data-audiocat="ALL">✨ Semua Suara (558)</button>
-          <button class="pill" data-audiocat="Music Notes">🎵 Not Musik Piano/Drums (269)</button>
-          <button class="pill" data-audiocat="Actions & Impacts">💥 Actions & Impacts</button>
-          <button class="pill" data-audiocat="Locks & Doors">🔒 Locks & Doors</button>
-          <button class="pill" data-audiocat="Items & Currency">🧪 Items & Gems</button>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="10568" width="32" height="32" style="--x:3.4"></canvas>
+          <canvas class="scene-prop" data-item-id="3480" width="32" height="32" style="--x:4.5"></canvas>
+          <canvas class="scene-prop" data-item-id="1422" width="32" height="32" style="--x:5.5"></canvas>
+          <canvas class="scene-prop" data-item-id="3770" width="32" height="32" style="--x:6.6"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
         </div>
+      </header>
 
-        <div class="toolbar">
-          <span class="pagination-info" id="audio-info-text">Menampilkan 558 Efek Suara Growtopia</span>
-        </div>
-      </section>
-
-      <main class="grid-container">
-        <div id="audio-grid" class="audio-grid"></div>
-        <div id="audio-empty-state" class="empty-state hidden">
-          <div class="empty-icon">🎵</div>
-          <h3>Suara Tidak Ditemukan</h3>
-          <p>Coba gunakan kata kunci pencarian efek suara yang lain.</p>
-        </div>
-      </main>
-    </div>
-
-    <!-- SECTION 6: Import Spritesheet Studio -->
-    <div id="view-import" class="view-section hidden">
-      <div class="import-studio-card">
-        <div class="import-header">
-          <h2>📥 Import Spritesheet & Custom Preview Studio</h2>
-          <p>Upload file custom PNG / Spritesheet milikmu, atur custom resize preview, dan convert ke GIF animasi tanpa glitch / bug!</p>
-        </div>
-
-        <!-- Drag & Drop Upload Zone -->
-        <div class="upload-dropzone" id="upload-dropzone">
-          <input type="file" id="import-file-input" accept="image/png, image/jpeg, image/webp" class="hidden-file-input" style="display:none;">
-          <div class="dropzone-content">
-            <span class="dropzone-icon" style="font-size:40px; display:block; margin-bottom:8px;">📁</span>
-            <h3>Drag & Drop File Spritesheet / PNG Di Sini</h3>
-            <p style="margin: 8px 0;">atau <button id="btn-browse-file" class="btn btn-primary btn-sm">Pilih File dari Komputer</button></p>
-            <span class="dropzone-hint" style="font-size:0.8rem; color:var(--text-muted);">Format yang didukung: PNG, JPEG, WEBP (Animasi & Statis)</span>
-          </div>
-        </div>
-
-        <!-- Workspace Preview & Controls (Visible when file imported) -->
-        <div id="import-workspace" class="import-workspace hidden">
-          <div class="import-toolbar-bar">
-            <div class="file-meta-info">
-              <span class="file-name-tag" id="import-filename-tag">custom_sheet.png</span>
-              <span class="file-dim-tag" id="import-dim-tag">0 x 0 px</span>
-            </div>
-
-            <!-- Custom Resize Preview Controls -->
-            <div class="resize-controls-group">
-              <label for="import-scale-slider">Custom Resize Preview:</label>
-              <input type="range" id="import-scale-slider" min="1" max="10" value="4" step="0.5">
-              <span id="import-scale-val" class="scale-val-badge">4x Scale</span>
-
-              <div class="preset-scale-btns">
-                <button class="btn-scale-chip" data-scale="1">1x</button>
-                <button class="btn-scale-chip" data-scale="2">2x</button>
-                <button class="btn-scale-chip active" data-scale="4">4x</button>
-                <button class="btn-scale-chip" data-scale="8">8x</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="import-dual-grid">
-            <!-- Left: Full Spritesheet Custom Resize Viewport -->
-            <div class="import-box-card">
-              <h3>🖼️ Live Spritesheet Preview</h3>
-              <div class="import-canvas-viewport">
-                <canvas id="import-preview-canvas"></canvas>
-              </div>
-            </div>
-
-            <!-- Right: Sequence Animation & GIF Converter Studio -->
-            <div class="import-box-card">
-              <h3>🎞️ Sequence GIF Generator Studio</h3>
-              
-              <div class="anim-preview-viewport">
-                <canvas id="import-anim-canvas" width="128" height="128"></canvas>
-                <span id="import-frame-status" class="frame-status-tag">Frame 1 dari 16</span>
-              </div>
-
-              <!-- GIF & Animation Settings with Number Inputs -->
-              <div class="gif-settings-panel">
-                <div class="setting-field">
-                  <label for="import-frame-size">Ukuran Crop Tile (px):</label>
-                  <input type="number" id="import-frame-size" value="32" min="8" max="1024" step="8" class="number-input">
-                </div>
-
-                <div class="setting-field">
-                  <label for="import-frame-count">Jumlah Frame:</label>
-                  <input type="number" id="import-frame-count" value="8" min="1" max="256" step="1" class="number-input">
-                </div>
-
-                <div class="setting-field">
-                  <label for="import-delay-ms">Kecepatan Delay (ms):</label>
-                  <input type="number" id="import-delay-ms" value="150" min="10" max="3000" step="10" class="number-input">
-                </div>
-
-                <div class="setting-field">
-                  <label for="import-export-scale">Export Scale Zoom (1x - 16x):</label>
-                  <input type="number" id="import-export-scale" value="4" min="1" max="16" step="1" class="number-input">
-                  <span id="import-out-resolution" class="out-res-tag">Output: 128 x 128 px</span>
-                </div>
-              </div>
-
-              <div class="import-action-buttons">
-                <button id="import-play-btn" class="btn btn-purple">▶ Play Preview</button>
-                <button id="import-convert-gif-btn" class="btn btn-success">🎞️ Convert Animated GIF</button>
-                <button id="import-convert-png-seq-btn" class="btn btn-primary">🖼️ Convert PNG Sequence</button>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="upload-dropzone" id="upload-dropzone">
+        <input type="file" id="import-file-input" accept="image/png, image/jpeg, image/webp" hidden>
+        <i class="ico ico-file-up"></i>
+        <h3>Taro spritesheet kamu di sini</h3>
+        <p>PNG, JPEG, atau WEBP. File-nya cuma dibuka di browser kamu, nggak di-upload ke mana-mana.</p>
+        <button id="btn-browse-file" class="sp-btn sp-btn--primary" type="button"><i class="ico ico-folder"></i>Pilih file</button>
       </div>
-    </div>
 
-    <!-- Item Inspector Modal -->
-    <div id="modal-overlay" class="modal-overlay hidden">
-      <div class="modal-card">
-        <button id="modal-close" class="modal-close-btn">&times;</button>
-        <div class="modal-header">
-          <span class="modal-badge" id="modal-cat-badge">Category</span>
-          <h2 id="modal-title" class="modal-item-title">Item Name</h2>
-          <span class="modal-id-tag" id="modal-id-tag">ID: #0</span>
-        </div>
-        
-        <div class="modal-body">
-          <div class="modal-preview-box">
-            <canvas id="modal-canvas" width="32" height="32"></canvas>
-            <span class="preview-zoom-label" id="modal-frame-indicator">Frame 1 dari 1 (4x Zoom)</span>
-            
-            <div class="anim-controls">
-              <button id="anim-play-btn" class="anim-btn" title="Play/Pause Animasi">▶ Play</button>
-              <div class="frame-select-group">
-                <label for="frame-count-select">Jumlah Frame:</label>
-                <select id="frame-count-select" class="select-input-sm">
-                  <option value="1">1 Frame (Static)</option>
-                  <option value="2">2 Frames</option>
-                  <option value="4" selected>4 Frames</option>
-                  <option value="6">6 Frames</option>
-                  <option value="8">8 Frames</option>
-                </select>
-              </div>
+      <div id="import-workspace" class="import-workspace hidden">
+        <section class="panel import-sheet-panel">
+          <header class="panel-head">
+            <div class="import-file">
+              <h3 id="import-filename-tag">custom_sheet.png</h3>
+              <span id="import-dim-tag" class="muted">0 x 0 px</span>
             </div>
-            
-            <div class="frame-slider-container">
-              <input type="range" id="frame-slider" min="0" max="3" value="0" step="1">
+            <div class="import-scale" role="group" aria-label="Ukuran preview">
+              <button class="btn-scale-chip" type="button" data-scale="1">1x</button>
+              <button class="btn-scale-chip" type="button" data-scale="2">2x</button>
+              <button class="btn-scale-chip active" type="button" data-scale="4">4x</button>
+              <button class="btn-scale-chip" type="button" data-scale="8">8x</button>
+              <label class="sr-only" for="import-scale-slider">Ukuran preview</label>
+              <input type="range" id="import-scale-slider" min="0.5" max="10" value="4" step="0.5">
+              <span id="import-scale-val" class="scale-val">4x</span>
             </div>
-          </div>
+          </header>
+          <div class="import-canvas-viewport checker"><div id="import-canvas-wrap" class="import-canvas-wrap"><canvas id="import-preview-canvas"></canvas></div></div>
+        </section>
 
-          <div class="modal-details">
-            <div class="detail-row">
-              <span class="detail-label">Tilesheet Texture:</span>
-              <span class="detail-val" id="modal-texture">tiles_page1.png</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Base Grid Coordinates:</span>
-              <span class="detail-val" id="modal-coords">X: 0, Y: 0 (32x32px)</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Action Type Code:</span>
-              <span class="detail-val" id="modal-action">0</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Status Animasi:</span>
-              <span class="detail-val" id="modal-anim-status">Static (Non-Animated)</span>
-            </div>
+        <section class="panel import-anim-panel">
+          <header class="panel-head"><h3>Animasi</h3><span id="import-frame-status" class="muted">Frame 1 dari 8</span></header>
+          <div class="anim-preview-viewport checker"><canvas id="import-anim-canvas" width="128" height="128"></canvas></div>
+          <button id="import-play-btn" class="sp-btn" type="button"><i class="ico ico-play"></i>Play</button>
+          <div class="field-grid">
+            <label class="field" for="import-frame-size"><span>Ukuran frame (px)</span><input type="number" id="import-frame-size" value="32" min="8" max="1024" step="8"></label>
+            <label class="field" for="import-frame-count"><span>Jumlah frame</span><input type="number" id="import-frame-count" value="8" min="1" max="256" step="1"></label>
+            <label class="field" for="import-delay-ms"><span>Jeda per frame (ms)</span><input type="number" id="import-delay-ms" value="150" min="10" max="3000" step="10"></label>
+            <label class="field" for="import-export-scale"><span>Perbesar hasil</span><input type="number" id="import-export-scale" value="4" min="1" max="16" step="1"></label>
           </div>
-        </div>
-
-        <div class="modal-actions-container">
-          <div class="action-btn-group">
-            <button id="modal-download-btn" class="btn btn-primary">
-              <span>💾</span> Download Sprite PNG
-            </button>
-            <button id="modal-gif-btn" class="btn btn-purple">
-              <span>🎞️</span> Convert to Animated GIF
-            </button>
+          <p id="import-out-resolution" class="muted">Hasil: 128 x 128 px</p>
+          <div class="import-action-buttons">
+            <button id="import-convert-gif-btn" class="sp-btn sp-btn--primary" type="button"><i class="ico ico-film"></i>Simpen GIF</button>
+            <button id="import-convert-png-seq-btn" class="sp-btn" type="button"><i class="ico ico-archive"></i>Semua frame (ZIP)</button>
           </div>
-          <div class="action-btn-group">
-            <button id="modal-extract-frames-btn" class="btn btn-green">
-              <span>🖼️</span> Extract Frame 1 - dst (PNG)
-            </button>
-            <button id="modal-copy-btn" class="btn btn-secondary">
-              <span>📋</span> Salin Metadata
-            </button>
-          </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </section>
 
-    <!-- SECTION 5: GT World Planner Studio -->
-    <div id="view-world" class="view-section hidden">
-      <div class="world-studio-container">
-        <!-- Main World Canvas Area -->
-        <div class="world-canvas-wrapper" id="world-canvas-wrapper">
-          <canvas id="world-canvas"></canvas>
-          
-          <!-- Top Info Floating Bar -->
-          <div class="world-top-bar">
-            <div class="world-title-badge">
-              <span class="world-icon">🌍</span>
-              <span id="world-name-display" class="world-name-text">World</span>
-              <span id="world-coords-display" class="world-coords-text">X: 0, Y: 0</span>
-            </div>
-            <div class="world-zoom-badge">
-              <button id="world-zoom-out-btn" class="world-mini-btn" title="Zoom Out (−)">−</button>
-              <button id="world-zoom-reset-btn" class="world-mini-btn world-zoom-level" title="Reset Zoom">50%</button>
-              <button id="world-zoom-in-btn" class="world-mini-btn" title="Zoom In (+)">+</button>
-            </div>
-          </div>
-
-          <!-- Selection Action Floating Bar -->
-          <div id="world-selection-bar" class="world-selection-bar hidden">
-            <span class="selection-label">Selection Active</span>
-            <button id="world-render-selection-btn" class="btn btn-sm btn-primary" type="button">📸 Crop Render PNG</button>
-            <button id="world-fill-selection-btn" class="btn btn-sm btn-green" type="button">🪣 Fill Block</button>
-            <button id="world-clear-selection-btn" class="btn btn-sm btn-danger-lite" type="button">🧹 Clear Area</button>
-            <button id="world-cancel-selection-btn" class="btn btn-sm btn-secondary" type="button">✕ Cancel</button>
-          </div>
-
-          <!-- Minimap Floating Box -->
-          <div id="world-minimap-box" class="world-minimap-box">
-            <canvas id="world-minimap-canvas" width="200" height="120"></canvas>
-          </div>
+    <!-- SECTION 6: Daily Tracker -->
+    <section id="view-challenge" class="view-section hidden" aria-label="Daily Tracker">
+      <header class="page-scene" style="--scene:url('scenes/challenge.webp')">
+        <div class="page-scene-text">
+          <h2>Daily Tracker</h2>
+          <p>Tiga misi latihan tiap hari, plus event bulanan yang tanggalnya pasti.</p>
         </div>
-
-        <!-- Right Vertical Hotbar -->
-        <aside class="world-hotbar" id="world-hotbar" aria-label="Item Hotbar">
-          <button id="world-add-block-btn" class="hotbar-add-btn" type="button" title="Select Block (+)">
-            <span>+</span>
-          </button>
-          <div id="world-hotbar-slots" class="world-hotbar-slots">
-            <!-- 10 hotbar item slots generated dynamically -->
-          </div>
-        </aside>
-
-        <!-- Bottom Tools Toolbar -->
-        <nav class="world-bottom-bar" id="world-bottom-bar" aria-label="World Planner Tools">
-          <button class="world-tool-btn" data-tool="preview" type="button" title="Preview Mode (Hide UI/Grid)">
-            <span class="tool-icon">👁️</span>
-          </button>
-          <button class="world-tool-btn active" data-tool="pencil" type="button" title="Pencil / Place (B)">
-            <span class="tool-icon">✏️</span>
-          </button>
-          <button class="world-tool-btn" data-tool="eraser" type="button" title="Eraser (E / Right Click)">
-            <span class="tool-icon">🧹</span>
-          </button>
-          <button class="world-tool-btn" data-tool="picker" type="button" title="Eyedropper / Pick (I)">
-            <span class="tool-icon">🧪</span>
-          </button>
-          <button class="world-tool-btn" data-tool="bucket" type="button" title="Bucket Fill (G)">
-            <span class="tool-icon">🪣</span>
-          </button>
-          <button class="world-tool-btn" data-tool="select" type="button" title="Area Selection (S)">
-            <span class="tool-icon">⬚</span>
-          </button>
-          <button class="world-tool-btn" id="world-flip-btn" type="button" title="Flip Horizontal (F)">
-            <span class="tool-icon">⇄</span>
-          </button>
-          <div class="tool-separator"></div>
-          <button class="world-tool-btn" id="world-weather-btn" type="button" title="Weather Backgrounds">
-            <span class="tool-icon">🎨</span>
-          </button>
-          <button class="world-tool-btn" id="world-grid-toggle-btn" type="button" title="Toggle Grid Lines">
-            <span class="tool-icon">▦</span>
-          </button>
-          <button class="world-tool-btn" id="world-minimap-toggle-btn" type="button" title="Toggle Minimap">
-            <span class="tool-icon">🗺️</span>
-          </button>
-          <div class="tool-separator"></div>
-          <button class="world-tool-btn" id="world-undo-btn" type="button" title="Undo (Ctrl+Z)">
-            <span class="tool-icon">↩️</span>
-          </button>
-          <button class="world-tool-btn" id="world-redo-btn" type="button" title="Redo (Ctrl+Y)">
-            <span class="tool-icon">↪️</span>
-          </button>
-          <div class="tool-separator"></div>
-          <button class="world-tool-btn" id="world-settings-btn" type="button" title="World Settings & Export">
-            <span class="tool-icon">⚙️</span>
-          </button>
-        </nav>
-
-        <!-- World Settings / Export Dropdown Menu -->
-        <div id="world-menu-dropdown" class="world-menu-dropdown hidden">
-          <div class="world-menu-header">World Management</div>
-          <button class="world-menu-item" id="world-menu-new-std" type="button">🌱 New Standard World</button>
-          <button class="world-menu-item" id="world-menu-new-flat" type="button">🧱 New Flat World</button>
-          <button class="world-menu-item" id="world-menu-new-blank" type="button">⬜ New Blank World</button>
-          <div class="world-menu-divider"></div>
-          <button class="world-menu-item" id="world-menu-open-file" type="button">📂 Open World (.DAT / .gtworld)</button>
-          <input type="file" id="world-file-input" accept=".dat,.json,.gtworld" style="display:none;">
-          <button class="world-menu-item" id="world-menu-save-dat" type="button">💾 Save World (.DAT - Tommy's GT Planner)</button>
-          <button class="world-menu-item" id="world-menu-save-json" type="button">📦 Export .gtworld JSON</button>
-          <div class="world-menu-divider"></div>
-          <button class="world-menu-item" id="world-menu-render-png" type="button">📸 Render Full World PNG (3200x1920)</button>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="394" width="32" height="32" style="--x:3.4"></canvas>
+          <canvas class="scene-prop" data-item-id="4922" width="32" height="32" style="--x:4.5"></canvas>
+          <canvas class="scene-prop" data-item-id="4238" width="32" height="32" style="--x:5.6"></canvas>
+          <canvas class="scene-prop" data-item-id="410" width="32" height="32" style="--x:6.7"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
         </div>
-      </div>
-    </div>
+      </header>
 
-    
-
-    <!-- SECTION 6: Daily Challenge & Clash Tracker View -->
-    <div id="view-challenge" class="view-section hidden">
       <div id="daily-challenge-container"></div>
-    </div>
+    </section>
 
-    <!-- SECTION 7: Surgery Simulator Mini-Game View -->
-    <div id="view-surgery" class="view-section hidden">
+    <!-- SECTION 7: Surgery Simulator -->
+    <section id="view-surgery" class="view-section hidden" aria-label="Surgery Simulator">
+      <header class="page-scene" style="--scene:url('scenes/surgery.webp')">
+        <div class="page-scene-text">
+          <h2>Surgery Simulator</h2>
+          <p>Latihan operasi tanpa takut tools kamu abis.</p>
+        </div>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="1240" width="32" height="32" style="--x:3.4"></canvas>
+          <canvas class="scene-prop" data-item-id="1256" width="32" height="32" style="--x:4.5"></canvas>
+          <canvas class="scene-prop" data-item-id="14678" width="32" height="32" style="--x:5.6"></canvas>
+          <canvas class="scene-prop" data-item-id="14686" width="32" height="32" style="--x:6.6"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
+        </div>
+      </header>
+
       <div id="surgery-container"></div>
-    </div>
+    </section>
 
-    <!-- SECTION 8: Live World Render Viewer View -->
-    <div id="view-renderworld" class="view-section hidden">
+    <!-- SECTION 8: Render World -->
+    <section id="view-renderworld" class="view-section hidden" aria-label="Render World">
+      <header class="page-scene" style="--scene:url('scenes/renderworld.webp')">
+        <div class="page-scene-text">
+          <h2>Render World</h2>
+          <p>Liat foto world hasil <code>/renderworld</code>, langsung dari server gambarnya Growtopia.</p>
+        </div>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="1436" width="32" height="32" style="--x:3.5;--y:1"></canvas>
+          <canvas class="scene-prop" data-item-id="3802" width="32" height="32" style="--x:3.5"></canvas>
+          <canvas class="scene-prop" data-item-id="2946" width="32" height="32" style="--x:4.6"></canvas>
+          <canvas class="scene-prop" data-item-id="24" width="32" height="32" style="--x:5.7"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
+        </div>
+      </header>
+
       <div id="renderworld-container"></div>
-    </div>
+    </section>
 
-    <!-- SECTION 9: Growtopia Live News & Server Status View -->
-    <div id="view-news" class="view-section hidden">
+    <!-- SECTION 9: News and status -->
+    <section id="view-news" class="view-section hidden" aria-label="News dan status server">
+      <header class="page-scene" style="--scene:url('scenes/news.webp')">
+        <div class="page-scene-text">
+          <h2>News &amp; Status</h2>
+          <p>Player online, World of the Day, sama jam server Growtopia.</p>
+        </div>
+        <div class="scene-ground" aria-hidden="true">
+          <canvas class="scene-prop" data-item-id="658" width="32" height="32" style="--x:3.4"></canvas>
+          <canvas class="scene-prop" data-item-id="1448" width="32" height="32" style="--x:4.5"></canvas>
+          <canvas class="scene-prop" data-item-id="656" width="32" height="32" style="--x:5.6"></canvas>
+          <canvas class="scene-prop" data-item-id="992" width="32" height="32" style="--x:6.6"></canvas>
+          <canvas class="scene-you" width="96" height="96" style="--x:2.1"></canvas>
+        </div>
+      </header>
+
       <div id="gt-news-container"></div>
-    </div>
+    </section>
+    </main>
 
-    <!-- MODAL: Select Block -->
-    <div id="world-block-modal" class="modal-overlay hidden">
-      <div class="world-modal-container block-modal-content">
-        <div class="world-modal-header">
-          <h2>Select Block</h2>
-          <button id="world-block-modal-close" class="modal-close-btn" type="button">&times;</button>
-        </div>
-        <div class="world-modal-body">
-          <div class="block-search-row">
-            <label for="world-block-search" class="sr-only">Search blocks</label>
-            <input type="text" id="world-block-search" class="block-search-input" placeholder="Search block name or ID...">
-          </div>
-          <div class="block-category-tabs" id="world-block-category-tabs">
-            <!-- category pills generated dynamically -->
-          </div>
-          <div class="block-grid-container" id="world-block-grid">
-            <!-- placeable item sprite cards -->
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL: Weather Backgrounds -->
-    <div id="world-weather-modal" class="modal-overlay hidden">
-      <div class="world-modal-container weather-modal-content">
-        <div class="world-modal-header">
-          <h2>Select Weather Background</h2>
-          <button id="world-weather-modal-close" class="modal-close-btn" type="button">&times;</button>
-        </div>
-        <div class="world-modal-body">
-          <div class="weather-search-row">
-            <input type="text" id="world-weather-search" class="block-search-input" placeholder="Search weather name...">
-          </div>
-          <div class="weather-grid-container" id="world-weather-grid"><button id="playmode-mod-btn" class="hidden"></button>
-            <!-- 68 weather cards with 16:9 previews -->
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FULL PREVIEW & SEQUENCE ANIMATION MODAL FOR RAW TILESHEETS -->
-    <div id="sheet-modal-overlay" class="modal-overlay hidden">
-      <div class="sheet-modal-card">
-        <button id="sheet-modal-close" class="modal-close-btn">&times;</button>
-        <div class="modal-header">
-          <div class="header-tag-group">
-            <span class="modal-badge">RAW SPRITESHEET PREVIEW</span>
-            <span id="sheet-anim-badge" class="modal-badge highlight-purple hidden">🎞️ SEQUENCE ANIMATED SHEET</span>
-          </div>
-          <h2 id="sheet-modal-filename" class="modal-item-title">bt_mov.png</h2>
-          <span id="sheet-modal-meta" class="modal-id-tag">256 x 256 px | Sequence Animation</span>
-        </div>
-
-        <div class="sheet-mode-selector">
-          <button id="mode-full-sheet" class="mode-tab active">🖼️ Full Sheet View</button>
-          <button id="mode-sequence-anim" class="mode-tab">🎞️ Play Sequence Animation (GIF Mode)</button>
-        </div>
-
-        <div id="viewport-full-sheet" class="sheet-modal-viewport">
-          <div class="zoom-controls-floating" id="zoom-controls-bar">
-            <button id="sheet-zoom-out" class="zoom-btn" title="Zoom Out" type="button">-</button>
-            <span id="sheet-zoom-level" class="zoom-level">100%</span>
-            <button id="sheet-zoom-in" class="zoom-btn" title="Zoom In" type="button">+</button>
-            <button id="sheet-zoom-reset" class="zoom-btn" title="Reset Zoom" type="button">Reset</button>
-          </div>
-          <div id="sheet-zoom-wrapper" class="sheet-zoom-wrapper">
-            <img id="sheet-modal-img" class="sheet-full-image" src="" alt="Tilesheet Full Preview">
-          </div>
-        </div>
-
-        <div id="viewport-sequence-anim" class="sheet-modal-viewport hidden">
-          <div class="sequence-player-box">
-            <canvas id="sequence-canvas" width="64" height="64"></canvas>
-            <span id="sequence-frame-label" class="preview-zoom-label">Frame 1 dari 16</span>
-
-            <div class="sequence-controls">
-              <button id="seq-play-btn" class="anim-btn">▶ Play GIF</button>
-              
-              <div class="seq-config-row">
-                <label for="seq-frame-size">Ukuran Frame:</label>
-                <select id="seq-frame-size" class="select-input-sm">
-                  <option value="32">32 x 32 px</option>
-                  <option value="64" selected>64 x 64 px</option>
-                  <option value="128">128 x 128 px</option>
-                </select>
-              </div>
-
-              <div class="seq-config-row">
-                <label for="seq-frame-count">Total Frame Sequence:</label>
-                <select id="seq-frame-count" class="select-input-sm">
-                  <option value="4">4 Frames</option>
-                  <option value="8">8 Frames</option>
-                  <option value="12">12 Frames</option>
-                  <option value="16" selected>16 Frames</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sheet-modal-footer">
-          <div class="sheet-actions-group">
-            <a id="sheet-modal-download-btn" class="btn btn-primary" href="" download="">
-              <span>💾</span> Download Raw PNG
-            </a>
-            <button id="sheet-modal-gif-btn" class="btn btn-purple">
-              <span>🎞️</span> Convert & Download Animated GIF
-            </button>
-            <button id="sheet-modal-extract-btn" class="btn btn-green">
-              <span>🖼️</span> Extract Sequence Frames (PNG)
-            </button>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
+    <footer class="app-footer">
+      <p>Built with pure Vanilla JavaScript by <a href="https://github.com/araeys/growtopia-explorer" target="_blank" rel="noopener">@araeys</a> (Raey)</p>
+      <p>Growtopia dan semua sprite-nya punya Ubisoft dan Robinson Technologies. Ini fan project, bukan situs resmi.</p>
+    </footer>
   </div>
 
+  <!-- Item dialog -->
+  <dialog id="modal-overlay" class="dialog" aria-labelledby="modal-title">
+    <div class="dialog-card item-dialog">
+      <header class="dialog-head">
+        <div class="dialog-title">
+          <h2 id="modal-title">Item Name</h2>
+          <p><span id="modal-id-tag">#0</span><span id="modal-cat-badge">Category</span></p>
+        </div>
+        <button id="modal-prev" class="icon-btn" type="button" aria-label="Item sebelumnya"><i class="ico ico-left"></i></button>
+        <button id="modal-next" class="icon-btn" type="button" aria-label="Item berikutnya"><i class="ico ico-right"></i></button>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="Tutup"><i class="ico ico-x"></i></button>
+      </header>
+      <div class="item-dialog-body">
+        <div class="item-dialog-stage">
+          <div class="item-dialog-canvas checker"><canvas id="modal-canvas" width="32" height="32"></canvas></div>
+          <div class="anim-controls">
+            <button id="anim-play-btn" class="sp-btn sp-btn--small" type="button"><i class="ico ico-play"></i>Play</button>
+            <label class="sr-only" for="frame-slider">Frame</label>
+            <input type="range" id="frame-slider" min="0" max="3" value="0" step="1">
+            <span id="modal-frame-indicator" class="muted">Frame 1 / 1</span>
+          </div>
+        </div>
+        <dl class="fact-list">
+          <div><dt>Spritesheet</dt><dd><button id="modal-texture" class="link-btn" type="button">tiles_page1.png</button></dd></div>
+          <div><dt>Posisi di sheet</dt><dd id="modal-coords">0, 0</dd></div>
+          <div><dt>Action type</dt><dd id="modal-action">0</dd></div>
+          <div><dt>Animasi</dt><dd id="modal-anim-status">Statis</dd></div>
+          <div id="modal-frame-count-row"><dt><label for="frame-count-select">Frame dipake</label></dt><dd><select id="frame-count-select" class="sp-select"></select></dd></div>
+        </dl>
+      </div>
+      <footer class="dialog-actions">
+        <button id="modal-download-btn" class="sp-btn sp-btn--primary" type="button"><i class="ico ico-download"></i>Simpen PNG</button>
+        <button id="modal-gif-btn" class="sp-btn" type="button"><i class="ico ico-film"></i>Simpen GIF</button>
+        <button id="modal-extract-frames-btn" class="sp-btn" type="button"><i class="ico ico-archive"></i>Semua frame (ZIP)</button>
+        <button id="modal-planner-btn" class="sp-btn" type="button"><i class="ico ico-shirt"></i>Pake di Set Planner</button>
+        <button id="modal-copy-btn" class="sp-btn sp-btn--quiet" type="button"><i class="ico ico-copy"></i>Salin data</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Spritesheet dialog -->
+  <dialog id="sheet-modal-overlay" class="dialog" aria-labelledby="sheet-modal-filename">
+    <div class="dialog-card sheet-dialog">
+      <header class="dialog-head">
+        <div class="dialog-title">
+          <h2 id="sheet-modal-filename">bt_mov.png</h2>
+          <p><span id="sheet-modal-meta">256 x 256 px</span><span id="sheet-anim-badge" class="hidden">Sequence</span></p>
+        </div>
+        <button id="sheet-modal-close" class="icon-btn" type="button" aria-label="Tutup"><i class="ico ico-x"></i></button>
+      </header>
+      <div class="sheet-toolbar">
+        <div class="segmented" role="group" aria-label="Mode tampilan">
+          <button id="mode-full-sheet" class="mode-tab active" type="button" aria-pressed="true"><i class="ico ico-image"></i>Full sheet</button>
+          <button id="mode-sequence-anim" class="mode-tab" type="button" aria-pressed="false"><i class="ico ico-film"></i>Sequence</button>
+        </div>
+        <div class="zoom-controls-bar" id="zoom-controls-bar">
+          <button id="sheet-zoom-out" class="icon-btn" type="button" aria-label="Zoom out"><i class="ico ico-minus"></i></button>
+          <button id="sheet-zoom-reset" class="zoom-level" type="button" aria-label="Paskan ke layar"><span id="sheet-zoom-level">100%</span></button>
+          <button id="sheet-zoom-in" class="icon-btn" type="button" aria-label="Zoom in"><i class="ico ico-plus"></i></button>
+        </div>
+      </div>
+      <div id="viewport-full-sheet" class="sheet-modal-viewport checker">
+        <div id="sheet-zoom-wrapper" class="sheet-zoom-wrapper"><img id="sheet-modal-img" alt="Isi spritesheet"></div>
+      </div>
+      <div id="viewport-sequence-anim" class="sheet-modal-viewport hidden">
+        <div class="sequence-player-box">
+          <div class="sequence-stage checker"><canvas id="sequence-canvas" width="64" height="64"></canvas></div>
+          <div class="sequence-controls">
+            <button id="seq-play-btn" class="sp-btn" type="button"><i class="ico ico-play"></i>Play</button>
+            <span id="sequence-frame-label" class="muted">Frame 1 / 16</span>
+            <label class="field" for="seq-frame-size"><span>Ukuran frame</span>
+              <select id="seq-frame-size" class="sp-select">
+                <option value="32">32 px</option>
+                <option value="64" selected>64 px</option>
+                <option value="128">128 px</option>
+                <option value="256">256 px</option>
+              </select>
+            </label>
+            <label class="field" for="seq-frame-count"><span>Jumlah frame</span>
+              <input type="number" id="seq-frame-count" value="16" min="1" max="256" step="1">
+            </label>
+          </div>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <a id="sheet-modal-download-btn" class="sp-btn sp-btn--primary" href="" download=""><i class="ico ico-download"></i>Simpen PNG</a>
+        <button id="sheet-modal-gif-btn" class="sp-btn" type="button"><i class="ico ico-film"></i>Sequence jadi GIF</button>
+        <button id="sheet-modal-extract-btn" class="sp-btn" type="button"><i class="ico ico-archive"></i>Semua frame (ZIP)</button>
+      </footer>
+    </div>
+  </dialog>
+
+<div id="avatar-toast" class="avatar-toast" role="status" aria-live="polite" hidden>
+  <span></span><button type="button" hidden>Undo</button>
+</div>
+
   <script src="gifencoder.js"></script>
-  <script src="lz-string.min.js"></script>
-  <script src="avatar_tint.js"></script>
-  <script src="wearable_catalog.js"></script>
-  <script src="avatar_positioning.js?v=96"></script>
-  <script src="avatar_inventory.js"></script>
-  <script src="avatar_layer_exporter.js"></script>
-  <script src="wearable_sequence.js?v=three-pane-studio-v3"></script>
-  <script src="world_catalog.js"></script>
-  <script src="world_planner.js"></script>
-  <script src="gt_news_status.js"></script>
-  <script src="world_render_viewer.js"></script>
-  <script src="daily_challenge.js"></script>
-  <script src="surgery_simulator.js"></script>
-  <script src="app.js?v=three-pane-studio-v3"></script>
+  <script src="autotile.js?v=studio-v5"></script>
+  <script src="avatar_tint.js?v=studio-v7"></script>
+  <script src="shirt_sleeves.js?v=studio-v8"></script>
+  <script src="wearable_catalog.js?v=studio-v7"></script>
+  <script src="avatar_positioning.js?v=studio-v5"></script>
+  <script src="avatar_inventory.js?v=studio-v5"></script>
+  <script src="avatar_layer_exporter.js?v=studio-v7"></script>
+  <script src="wearable_sequence.js?v=studio-v7"></script>
+  <script src="item_renderer.js?v=studio-v8"></script>
+  <script src="ancestral_effects.js?v=studio-v6"></script>
+  <script src="gt_news_status.js?v=studio-v5"></script>
+  <script src="world_render_viewer.js?v=studio-v5"></script>
+  <script src="daily_challenge.js?v=studio-v5"></script>
+  <script src="surgery_simulator.js?v=studio-v5"></script>
+  <script src="app.js?v=studio-v8"></script>
 </body>
 </html>

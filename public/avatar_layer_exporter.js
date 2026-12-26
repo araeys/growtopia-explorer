@@ -75,7 +75,10 @@
       manifestVersion,
       slotConfig,
       equipped,
-      getUserOffset
+      getUserOffset,
+      hideLegs = false,
+      backArmInFront = false,
+      frontArmInFront = false
     }) {
       const canvasSize = {
         width: Number(canvas && canvas.width),
@@ -134,33 +137,43 @@
             itemId: Number(item.id),
             itemName: String(item.name || `Item ${item.id}`),
             item,
+            ...(slot.part && { part: slot.part }),
             systemicAnchor,
             userOffset,
             finalLogicalOrigin,
             filename:
               `wearables/${zLabel}-${safeSlug(slot.key)}-` +
-              `${Number(item.id)}-${safeSlug(item.name)}.png`
+              `${Number(item.id)}-${safeSlug(item.name)}` +
+              `${slot.part ? `-${slot.part}` : ""}.png`
           });
         });
       }
 
       const activeExprId = Number(expressionId) || 0;
 
+      function addBackArm() {
+        addBase("tangan-kanan", "base");
+        addWearables("behind-body");
+      }
+
       addWearables("behind-base");
 
       // Active Base Layers
-      addBase("tangan-kanan", "base");
-      addBase("kaki-kiri", "base");
-      addBase("kaki-kanan", "base");
+      if (!backArmInFront) addBackArm();
+      if (!hideLegs) {
+        addBase("kaki-kiri", "base");
+        addBase("kaki-kanan", "base");
+      }
       addBase("body", "base");
 
       if (activeExprId === 0) {
         // Normal Expression Mode: Head Bolong + Eye Parts + Mouth
+        // The eyelids slide down behind the eye holes, never over the head
         addBase("bola-mata", "base");
         addBase("pupil", "base");
+        addBase("tutup-mata", "base");
         addBase("head-bolong", "base");
         addBase("mulut", "base");
-        addBase("tutup-mata", "base");
       } else {
         // Non-Normal Expression Mode: Solid Head Utuh
         addBase("head-utuh", "base");
@@ -173,7 +186,12 @@
       }
 
       addWearables("wearable");
+      if (backArmInFront) addBackArm();
+      if (frontArmInFront) addWearables("hand");
       addBase("tangan-kiri", "front");
+      addWearables("front-arm");
+      if (!frontArmInFront) addWearables("hand");
+      addWearables("front");
 
       return {
         schemaVersion: EXPORT_SCHEMA_VERSION,
@@ -202,6 +220,7 @@
           metadata.slot = layer.slot;
           metadata.itemId = layer.itemId;
           metadata.itemName = layer.itemName;
+          if (layer.part) metadata.part = layer.part;
           metadata.systemicAnchor = layer.systemicAnchor;
           metadata.userOffset = layer.userOffset;
         } else {

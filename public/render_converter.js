@@ -1,13 +1,13 @@
 /**
  * Growtopia Render Blueprint to Editable Blocks Converter
- * AI Pixel Pattern & Color Signature Matcher for /renderworld PNG images
+ * Rough color matcher for /renderworld PNG images: one common block per 16px tile
  */
 (function(window) {
   'use strict';
 
   const BLOCK_SIGNATURES = [
     {
-      id: 10,
+      id: 8,
       name: 'Bedrock',
       layer: 'fg',
       targetRGB: [22, 22, 26],
@@ -23,31 +23,31 @@
       condition: (r, g, b) => (r > 165 && g > 35 && g < 135 && b < 55)
     },
     {
-      id: 278,
-      name: 'Castle Wall',
+      id: 164,
+      name: 'Grey Block',
       layer: 'fg',
       targetRGB: [155, 155, 160],
       maxDist: 45,
       condition: (r, g, b) => (r > 120 && r < 195 && g > 120 && g < 195 && b > 125 && b < 200 && Math.abs(r - g) < 24)
     },
     {
-      id: 279,
-      name: 'Castle Wall Background',
+      id: 556,
+      name: 'Grey Wallpaper',
       layer: 'bg',
       targetRGB: [95, 95, 102],
       maxDist: 38,
       condition: (r, g, b) => (r > 70 && r < 125 && g > 70 && g < 125 && b > 75 && b < 130 && Math.abs(r - g) < 18)
     },
     {
-      id: 142,
-      name: 'Bookshelf',
+      id: 550,
+      name: 'Bookcase',
       layer: 'fg',
       targetRGB: [120, 65, 35],
       maxDist: 55,
       condition: (r, g, b, varR, varG, varB) => (r > 85 && r < 165 && g > 40 && g < 105 && b > 15 && b < 65 && (varR + varG + varB) > 180)
     },
     {
-      id: 20,
+      id: 100,
       name: 'Wood Block',
       layer: 'fg',
       targetRGB: [135, 78, 36],
@@ -55,15 +55,15 @@
       condition: (r, g, b) => (r > 95 && r < 170 && g > 45 && g < 105 && b > 15 && b < 60)
     },
     {
-      id: 18,
-      name: 'Wood Background',
+      id: 52,
+      name: 'Wooden Background',
       layer: 'bg',
       targetRGB: [82, 48, 22],
       maxDist: 38,
       condition: (r, g, b) => (r > 55 && r < 110 && g > 30 && g < 70 && b > 10 && b < 40)
     },
     {
-      id: 28,
+      id: 554,
       name: 'Ladder',
       layer: 'fg',
       targetRGB: [140, 90, 45],
@@ -87,7 +87,7 @@
       condition: (r, g, b) => (r > 24 && r < 62 && g > 14 && g < 42 && b > 6 && b < 30)
     },
     {
-      id: 12,
+      id: 10,
       name: 'Rock',
       layer: 'fg',
       targetRGB: [112, 108, 102],
@@ -96,23 +96,23 @@
     },
     {
       id: 16,
-      name: 'Grass / Leaves',
+      name: 'Grass',
       layer: 'fg',
       targetRGB: [52, 165, 42],
       maxDist: 65,
       condition: (r, g, b) => (g > 100 && g > r * 1.2 && g > b * 1.2)
     },
     {
-      id: 226,
+      id: 56,
       name: 'Glass Pane',
-      layer: 'fg',
+      layer: 'bg',
       targetRGB: [130, 210, 240],
       maxDist: 65,
       condition: (r, g, b) => (b > 175 && g > 145 && b >= g && r < 210)
     },
     {
-      id: 8,
-      name: 'Main Door',
+      id: 168,
+      name: 'White Block',
       layer: 'fg',
       targetRGB: [225, 225, 230],
       maxDist: 55,
@@ -121,56 +121,6 @@
   ];
 
   class GTRenderConverter {
-    /**
-     * Fetches a render image securely via Blob URL to avoid canvas tainting
-     */
-    static async fetchRenderBlobUrl(worldNameOrUrl) {
-      let targetUrl = worldNameOrUrl;
-      if (!worldNameOrUrl.startsWith('http') && !worldNameOrUrl.startsWith('/') && !worldNameOrUrl.startsWith('blob:')) {
-        targetUrl = `https://s3.amazonaws.com/world.growtopiagame.com/${worldNameOrUrl.toLowerCase()}.png`;
-      }
-
-      const endpoints = [
-        `/api/render-proxy?url=${encodeURIComponent(targetUrl)}`,
-        targetUrl,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
-      ];
-
-      for (const ep of endpoints) {
-        try {
-          const res = await fetch(ep);
-          if (res.ok) {
-            const blob = await res.blob();
-            if (blob && blob.size > 1000) {
-              return URL.createObjectURL(blob);
-            }
-          }
-        } catch (_) {}
-      }
-      return targetUrl;
-    }
-
-    /**
-     * Converts a world render image into Growtopia world.fg and world.bg arrays
-     */
-    static async convertFromUrl(worldNameOrUrl, options = {}) {
-      const blobUrl = await this.fetchRenderBlobUrl(worldNameOrUrl);
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const result = this.convertRenderToWorldBlocks(img, options);
-            if (blobUrl.startsWith('blob:')) URL.revokeObjectURL(blobUrl);
-            resolve(result);
-          } catch (err) {
-            reject(err);
-          }
-        };
-        img.onerror = () => reject(new Error('Failed to load render image for conversion'));
-        img.src = blobUrl;
-      });
-    }
-
     static convertRenderToWorldBlocks(imageSource, options = {}) {
       const worldW = options.width || 100;
       const worldH = options.height || 60;
@@ -208,7 +158,7 @@
       const tileH = innerH / worldH;
 
       let detectedCount = 0;
-      const stats = { bedrock: 0, castle: 0, dirt: 0, wood: 0, bookshelf: 0, lava: 0, background: 0, other: 0 };
+      const stats = { bedrock: 0, stone: 0, dirt: 0, wood: 0, bookcase: 0, lava: 0, background: 0, other: 0 };
 
       for (let ty = 0; ty < worldH; ty++) {
         for (let tx = 0; tx < worldW; tx++) {
@@ -284,7 +234,7 @@
 
           // Game Rules: Bottom 2 rows are Bedrock
           if (ty >= worldH - 2 && avgR < 65 && avgG < 65 && avgB < 70) {
-            bestMatch = { id: 10, layer: 'fg', name: 'Bedrock' };
+            bestMatch = { id: 8, layer: 'fg', name: 'Bedrock' };
           }
 
           // Assign to FG or BG layer
@@ -294,11 +244,11 @@
               stats.background += 1;
             } else {
               fg[tileIdx] = bestMatch.id;
-              if (bestMatch.id === 10) stats.bedrock += 1;
-              else if (bestMatch.id === 278) stats.castle += 1;
+              if (bestMatch.id === 8) stats.bedrock += 1;
+              else if (bestMatch.id === 164) stats.stone += 1;
               else if (bestMatch.id === 2) stats.dirt += 1;
-              else if (bestMatch.id === 20) stats.wood += 1;
-              else if (bestMatch.id === 142) stats.bookshelf += 1;
+              else if (bestMatch.id === 100) stats.wood += 1;
+              else if (bestMatch.id === 550) stats.bookcase += 1;
               else if (bestMatch.id === 4) stats.lava += 1;
               else stats.other += 1;
             }

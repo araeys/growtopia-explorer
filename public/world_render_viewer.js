@@ -1,227 +1,212 @@
 /**
- * Growtopia Live World Render Viewer & GT World Planner Importer
- * Real-time render snapshots from https://s3.amazonaws.com/world.growtopiagame.com/{world}.png
+ * Render World: shows the photo a world gets when somebody types /renderworld in it.
  */
 (function(window) {
   'use strict';
 
+  const RENDER_ROOT = 'https://s3.amazonaws.com/world.growtopiagame.com/';
   const POPULAR_WORLDS = ['START', 'BUYGHC', 'SET', 'TRADE', 'GROWTOPIA', 'PARKOUR', 'HOSPITAL', 'SURGERY'];
+  const ZOOM_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
 
   class GTWorldRenderViewer {
     constructor() {
-      this.currentWorld = 'START';
-      this.imageUrl = 'https://s3.amazonaws.com/world.growtopiagame.com/start.png';
-      this.zoom = 1.0;
-      this.loading = false;
-      this.error = null;
-      this.renderDate = null;
-      this.imageSize = { width: 0, height: 0 };
+      this.setWorld('start');
+      this.zoom = null; // null fits the whole world in the frame
+      this.state = 'idle'; // 'idle' | 'loading' | 'ready' | 'missing'
+      this.loadToken = 0;
+    }
+
+    setWorld(name) {
+      this.currentWorld = name.toUpperCase();
+      this.imageUrl = `${RENDER_ROOT}${name}.png`;
     }
 
     loadWorld(worldName) {
-      const cleanName = (worldName || '').trim().toLowerCase();
-      if (!cleanName) return;
+      const name = String(worldName || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+      if (!name) return;
+      this.setWorld(name);
+      this.zoom = null;
+      this.state = 'loading';
+      this.refresh();
+      if (typeof Image === 'undefined') return;
 
-      this.currentWorld = cleanName.toUpperCase();
-      this.imageUrl = `https://s3.amazonaws.com/world.growtopiagame.com/${cleanName}.png`;
-      this.loading = true;
-      this.error = null;
-      this.zoom = 1.0;
-
-      this.render();
-
-      // Pre-load image without CORS blocking
-      const img = new Image();
-      // DO NOT set crossOrigin = 'anonymous' because S3 bucket doesn't send CORS headers for world renders
-      img.onload = () => {
-        this.loading = false;
-        this.error = null;
-        this.imageSize = { width: img.naturalWidth || 3200, height: img.naturalHeight || 1920 };
-        this.renderDate = new Date();
-        this.render();
+      const token = ++this.loadToken;
+      const image = new Image();
+      const settle = state => {
+        if (token !== this.loadToken) return; // another world was picked meanwhile
+        this.state = state;
+        this.refresh();
       };
-
-      img.onerror = () => {
-        this.loading = false;
-        this.error = `World "${this.currentWorld}" has no render snapshot yet! Try entering the world in-game and typing "/renderworld".`;
-        this.render();
-      };
-
-      img.src = this.imageUrl;
+      image.alt = `Render world ${this.currentWorld}`;
+      image.onload = () => settle('ready');
+      image.onerror = () => settle('missing');
+      image.src = this.imageUrl;
+      this.image = image;
     }
 
     render(containerId = 'renderworld-container') {
       if (typeof document === 'undefined') return;
       const container = document.getElementById(containerId);
       if (!container) return;
+      if (container === this.view) {
+        this.applyZoom(); // the window may have changed size while this page was hidden
+        return;
+      }
+      this.view = container;
 
       container.innerHTML = `
-        <div class="renderworld-dashboard">
-          <!-- Top Search and Suggestions Header -->
-          <div class="renderworld-search-box">
-            <div class="renderworld-title-row">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="font-size:26px;">🌍</span>
-                <div>
-                  <h2 class="renderworld-title">Live World Render Viewer (/renderworld)</h2>
-                  <p class="renderworld-sub">Official high-resolution render snapshots directly from Amazon S3 / Growtopia CDN.</p>
-                </div>
-              </div>
+        <form class="browse-bar" data-render-form>
+          <div class="browse-row">
+            <div class="search-field">
+              <i class="ico ico-search"></i>
+              <input type="text" name="world" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nama world, misal START" aria-label="Nama world">
             </div>
-
-            <div class="renderworld-input-group">
-              <span class="renderworld-input-icon">🔍</span>
-              <input type="text" id="renderworld-search-input" class="renderworld-search-input" placeholder="Type world name (e.g. START, BUYGHC, SET, YOURWORLD)..." value="${this.currentWorld}">
-              <button id="renderworld-search-btn" class="btn btn-primary">Load Render</button>
-            </div>
-
-            <!-- Popular Quick Pills -->
-            <div class="renderworld-pills">
-              <span class="pills-label">Quick Worlds:</span>
-              ${POPULAR_WORLDS.map(w => `
-                <button class="renderworld-pill ${w === this.currentWorld ? 'active' : ''}" data-world="${w}">${w}</button>
-              `).join('')}
-            </div>
+            <button class="sp-btn sp-btn--primary" type="submit">Liat world</button>
           </div>
-
-          <!-- Main Interactive Render Stage -->
-          <div class="renderworld-stage-card">
-            <div class="renderworld-stage-header">
-              <div class="stage-info">
-                <span class="stage-world-name">🌍 WORLD: <strong style="color:#00e5ff;">${this.currentWorld}</strong></span>
-                ${this.imageSize.width > 0 ? `
-                  <span class="stage-meta-tag">📐 ${this.imageSize.width} × ${this.imageSize.height} px</span>
-                  <span class="stage-meta-tag">⚡ Live S3 CDN</span>
-                ` : ''}
-              </div>
-
-              <!-- Zoom & Action Controls -->
-              <div class="stage-controls">
-                <button id="rw-zoom-out-btn" class="stage-btn" title="Zoom Out (−)">−</button>
-                <span class="rw-zoom-label" id="rw-zoom-label">${Math.round(this.zoom * 100)}%</span>
-                <button id="rw-zoom-in-btn" class="stage-btn" title="Zoom In (+)">+</button>
-                <button id="rw-zoom-reset-btn" class="stage-btn" title="Reset Zoom">↺</button>
-                <a id="rw-download-btn" href="${this.imageUrl}" download="${this.currentWorld}_render.png" target="_blank" class="btn btn-sm btn-purple" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
-                  💾 Download PNG
-                </a>
-                <button id="rw-import-planner-btn" class="btn btn-sm btn-green" style="display:inline-flex;align-items:center;gap:4px;">
-                  📥 Import to World Planner
-                </button>
-              </div>
-            </div>
-
-            <!-- Canvas / Image Viewer Viewport -->
-            <div class="renderworld-viewport" id="rw-viewport">
-              ${this.loading ? `
-                <div class="renderworld-loading-spinner">
-                  <div class="spinner-ring"></div>
-                  <p>Fetching official render for <strong>${this.currentWorld}</strong> from Amazon S3 CDN...</p>
-                </div>
-              ` : (this.error ? `
-                <div class="renderworld-error-state">
-                  <div style="font-size:42px;margin-bottom:8px;">⚠️</div>
-                  <h4 style="color:#f87171;margin:0 0 6px 0;">No Snapshot Found</h4>
-                  <p style="color:#94a3b8;font-size:13px;max-width:500px;margin:0 auto 14px auto;">${this.error}</p>
-                  <div style="font-size:11px;color:#64748b;">Tip: Anyone can render any world in Growtopia by going to that world and typing <code>/renderworld</code>!</div>
-                </div>
-              ` : `
-                <div class="renderworld-image-wrap" id="rw-image-wrap" style="transform: scale(${this.zoom}); transform-origin: center center;">
-                  <img id="rw-main-img" src="${this.imageUrl}" alt="${this.currentWorld} Render" class="rw-main-img" style="image-rendering:pixelated;">
-                </div>
-              `)}
-            </div>
+          <div class="category-pills">
+            ${POPULAR_WORLDS.map(world => `<button class="pill" type="button" data-world="${world}">${world}</button>`).join('')}
           </div>
-        </div>
+        </form>
+        <section class="panel render-stage">
+          <header class="panel-head">
+            <div>
+              <h3 data-render-title></h3>
+              <p class="muted" data-render-size></p>
+            </div>
+            <div class="zoom-controls-bar">
+              <button class="icon-btn" type="button" data-zoom="-1" aria-label="Kecilin"><i class="ico ico-minus"></i></button>
+              <button class="zoom-level" type="button" data-zoom="0" title="Paskan ke layar"></button>
+              <button class="icon-btn" type="button" data-zoom="1" aria-label="Gedein"><i class="ico ico-plus"></i></button>
+            </div>
+          </header>
+          <div class="render-viewport" tabindex="0" aria-label="Foto world"></div>
+          <footer class="render-actions">
+            <p class="muted">Ini foto terakhir pas ada yang ngetik <code>/renderworld</code>, jadi isinya bisa udah lama.</p>
+            <button class="sp-btn" type="button" data-render-save><i class="ico ico-download"></i>Simpen PNG</button>
+            <button class="sp-btn" type="button" data-render-plan><i class="ico ico-map"></i>Buka di World Planner</button>
+          </footer>
+        </section>
       `;
 
-      this.bindEvents(container);
+      const find = selector => container.querySelector(selector);
+      find('form').addEventListener('submit', event => {
+        event.preventDefault();
+        this.loadWorld(event.target.elements.world.value);
+      });
+      container.querySelectorAll('[data-world]').forEach(pill => {
+        pill.addEventListener('click', () => this.loadWorld(pill.dataset.world));
+      });
+      container.querySelectorAll('[data-zoom]').forEach(button => {
+        button.addEventListener('click', () => this.stepZoom(Number(button.dataset.zoom)));
+      });
+      find('[data-render-save]').addEventListener('click', event => {
+        window.runButtonTask(event.currentTarget, () => this.saveImage());
+      });
+      find('[data-render-plan]').addEventListener('click', () => this.importToWorldPlanner());
+      window.addEventListener('resize', () => this.applyZoom());
+
+      if (this.state === 'idle') this.loadWorld(this.currentWorld);
+      else this.refresh();
     }
 
-    bindEvents(container) {
-      const input = container.querySelector('#renderworld-search-input');
-      const searchBtn = container.querySelector('#renderworld-search-btn');
+    refresh() {
+      if (!this.view) return;
+      const find = selector => this.view.querySelector(selector);
+      const isReady = this.state === 'ready';
+      const viewport = find('.render-viewport');
 
-      const triggerSearch = () => {
-        if (input && input.value.trim()) {
-          this.loadWorld(input.value.trim());
-        }
-      };
-
-      if (searchBtn) searchBtn.addEventListener('click', triggerSearch);
-      if (input) {
-        input.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') triggerSearch();
-        });
-      }
-
-      container.querySelectorAll('.renderworld-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          const w = pill.getAttribute('data-world');
-          this.loadWorld(w);
-        });
+      find('input').value = this.currentWorld;
+      find('[data-render-title]').textContent = this.currentWorld;
+      find('[data-render-size]').textContent = isReady
+        ? `${this.image.naturalWidth} × ${this.image.naturalHeight} px`
+        : this.state === 'loading' ? 'Lagi diambil' : 'Belum ada foto';
+      this.view.querySelectorAll('[data-world]').forEach(pill => {
+        pill.setAttribute('aria-pressed', String(pill.dataset.world === this.currentWorld));
+      });
+      this.view.querySelectorAll('[data-zoom], [data-render-save], [data-render-plan]').forEach(button => {
+        button.disabled = !isReady;
       });
 
-      const zoomInBtn = container.querySelector('#rw-zoom-in-btn');
-      const zoomOutBtn = container.querySelector('#rw-zoom-out-btn');
-      const zoomResetBtn = container.querySelector('#rw-zoom-reset-btn');
-      const imgWrap = container.querySelector('#rw-image-wrap');
-      const zoomLabel = container.querySelector('#rw-zoom-label');
+      viewport.dataset.state = this.state;
+      if (isReady) {
+        viewport.replaceChildren(this.image);
+      } else if (this.state === 'loading') {
+        viewport.innerHTML = '<p class="render-loading" role="status">Ngambil foto world-nya</p>';
+      } else {
+        viewport.innerHTML = `
+          <div class="empty-state" role="status">
+            <canvas class="gt-sprite" data-item-id="3802" width="32" height="32"></canvas>
+            <h3>${this.currentWorld} belum punya foto</h3>
+            <p>Masuk ke world-nya di game, ketik <code>/renderworld</code>, terus coba lagi di sini.</p>
+          </div>`;
+        window.paintItemSprites?.(viewport);
+      }
+      this.applyZoom();
+    }
 
-      const updateZoomUI = () => {
-        if (imgWrap) imgWrap.style.transform = `scale(${this.zoom})`;
-        if (zoomLabel) zoomLabel.textContent = `${Math.round(this.zoom * 100)}%`;
+    getFitZoom() {
+      const { clientWidth, clientHeight } = this.view.querySelector('.render-viewport');
+      const { naturalWidth, naturalHeight } = this.image;
+      return Math.min(1, clientWidth / naturalWidth, clientHeight / naturalHeight);
+    }
+
+    stepZoom(direction) {
+      const viewport = this.view.querySelector('.render-viewport');
+      const current = this.zoom || this.getFitZoom();
+      const center = {
+        x: (viewport.scrollLeft + viewport.clientWidth / 2) / current,
+        y: (viewport.scrollTop + viewport.clientHeight / 2) / current
       };
-
-      if (zoomInBtn) {
-        zoomInBtn.addEventListener('click', () => {
-          this.zoom = Math.min(4.0, this.zoom + 0.25);
-          updateZoomUI();
-        });
+      if (direction === 0) this.zoom = null;
+      if (direction > 0) this.zoom = ZOOM_STEPS.find(step => step > current + 0.001) || current;
+      if (direction < 0) {
+        const smaller = ZOOM_STEPS.filter(step => step < current - 0.001).pop();
+        this.zoom = smaller && smaller > this.getFitZoom() ? smaller : null;
       }
+      this.applyZoom();
+      const zoom = this.zoom || this.getFitZoom();
+      viewport.scrollTo(center.x * zoom - viewport.clientWidth / 2, center.y * zoom - viewport.clientHeight / 2);
+    }
 
-      if (zoomOutBtn) {
-        zoomOutBtn.addEventListener('click', () => {
-          this.zoom = Math.max(0.25, this.zoom - 0.25);
-          updateZoomUI();
-        });
+    applyZoom() {
+      if (!this.view) return;
+      const label = this.view.querySelector('.zoom-level');
+      if (this.state !== 'ready' || !this.view.offsetParent) {
+        if (this.state !== 'ready') label.textContent = 'Pas';
+        return;
       }
+      const zoom = this.zoom || this.getFitZoom();
+      this.image.style.width = `${Math.floor(this.image.naturalWidth * zoom)}px`;
+      this.image.style.imageRendering = zoom < 1 ? 'auto' : 'pixelated';
+      label.textContent = this.zoom ? `${Math.round(zoom * 100)}%` : `Pas ${Math.round(zoom * 100)}%`;
+    }
 
-      if (zoomResetBtn) {
-        zoomResetBtn.addEventListener('click', () => {
-          this.zoom = 1.0;
-          updateZoomUI();
-        });
-      }
-
-      // Import to World Planner Button handler
-      const importBtn = container.querySelector('#rw-import-planner-btn');
-      if (importBtn) {
-        importBtn.addEventListener('click', () => {
-          this.importToWorldPlanner();
-        });
+    /* The image server sends no CORS headers, so the file comes through our own proxy. */
+    async saveImage() {
+      const world = this.currentWorld.toLowerCase();
+      try {
+        const response = await fetch(`/api/render-proxy?world=${world}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        window.saveBlob(await response.blob(), `${world}_render.png`);
+      } catch (_) {
+        window.open(this.imageUrl, '_blank', 'noopener');
+        window.showAvatarToast('Nggak bisa disimpen langsung. Gambarnya aku buka di tab baru.', null, true);
       }
     }
 
     importToWorldPlanner() {
-      const worldName = this.currentWorld;
-      const renderUrl = this.imageUrl;
-
       try {
         localStorage.setItem('gt_planner_import_render', JSON.stringify({
-          worldName: worldName,
-          imageUrl: renderUrl,
+          worldName: this.currentWorld,
+          imageUrl: this.imageUrl,
           timestamp: Date.now()
         }));
       } catch (_) {}
-
-      // Always open the dedicated, full-screen World Planner Studio (world.html) in a new tab!
-      window.open(`world.html?import_world=${encodeURIComponent(worldName)}`, '_blank');
+      window.open(`world.html?import_world=${encodeURIComponent(this.currentWorld)}`, '_blank');
     }
   }
 
-  if (typeof window !== 'undefined') {
-    window.GTWorldRenderViewer = new GTWorldRenderViewer();
-  }
+  window.GTWorldRenderViewer = new GTWorldRenderViewer();
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { GTWorldRenderViewer, POPULAR_WORLDS };
   }

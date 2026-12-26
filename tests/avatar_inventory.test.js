@@ -100,3 +100,14 @@ test("keeps a valid active target and falls back in shared layer order", () => {
     null
   );
 });
+
+test("narrows the list with an extra check on top of query and slot", () => {
+  assert.deepEqual(
+    Inventory.filterItems(items, {
+      query: "hair",
+      accept: (item) => item.id > 16015,
+    }),
+    [items[1]]
+  );
+  assert.deepEqual(Inventory.filterItems(items, { accept: undefined }), items);
+});

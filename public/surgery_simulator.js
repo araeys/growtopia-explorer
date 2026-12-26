@@ -1,389 +1,407 @@
 /**
- * Growtopia Surgery Simulator & Smart Assistant Mini-Game
- * Authentic Hospital Operation Room, 11 Surgical Tools, Vitals Monitor & Anti-Fail Guide
+ * Surgery Simulator: a practice table for Growtopia surgery.
+ * The rules are a simplified version of the game, made for this app.
  */
 (function(window) {
   'use strict';
 
+  /* itemId is the real tool in the game, its sprite is used as the icon. */
   const SURGERY_TOOLS = [
-    { id: 'sponge', name: 'Sponge', icon: '🧽', key: '1', desc: 'Soak up bleeding and clean incision sites.' },
-    { id: 'scalpel', name: 'Scalpel', icon: '🗡️', key: '2', desc: 'Make precise surgical incisions.' },
-    { id: 'anesthetic', name: 'Anesthetic', icon: '💉', key: '3', desc: 'Put patient to sleep and maintain anesthesia.' },
-    { id: 'antibiotic', name: 'Antibiotic', icon: '💊', key: '4', desc: 'Reduce high fever and kill surgical infections.' },
-    { id: 'stitches', name: 'Stitches', icon: '🧵', key: '5', desc: 'Close open incisions after operation.' },
-    { id: 'defibrillator', name: 'Defibrillator', icon: '⚡', key: '6', desc: 'Shock heart to restore pulse during cardiac arrest.' },
-    { id: 'pins', name: 'Pins', icon: '📌', key: '7', desc: 'Align and fix fractured/broken bones.' },
-    { id: 'transfusion', name: 'Transfusion', icon: '🩸', key: '8', desc: 'Restore dangerously low blood levels.' },
-    { id: 'ultrasound', name: 'Ultrasound', icon: '📡', key: '9', desc: 'Scan and locate hidden internal objects/tumors.' },
-    { id: 'clamp', name: 'Clamp', icon: '🗜️', key: '0', desc: 'Clamp hemorrhaging arteries to halt severe bleeding.' },
-    { id: 'labkit', name: 'Lab Kit', icon: '🧪', key: 'L', desc: 'Analyze mysterious bacterial infections.' }
+    { id: 'sponge', name: 'Sponge', itemId: 1258, key: '1', desc: 'Nyerap darah' },
+    { id: 'scalpel', name: 'Scalpel', itemId: 1260, key: '2', desc: 'Bikin sayatan' },
+    { id: 'anesthetic', name: 'Anesthetic', itemId: 1262, key: '3', desc: 'Bikin pasien tidur' },
+    { id: 'antibiotic', name: 'Antibiotics', itemId: 1266, key: '4', desc: 'Nurunin demam' },
+    { id: 'stitches', name: 'Stitches', itemId: 1270, key: '5', desc: 'Nutup sayatan' },
+    { id: 'defibrillator', name: 'Defibrillator', itemId: 4312, key: '6', desc: 'Nyalain jantung lagi' },
+    { id: 'pins', name: 'Pins', itemId: 4308, key: '7', desc: 'Nyambung tulang' },
+    { id: 'transfusion', name: 'Transfusion', itemId: 4310, key: '8', desc: 'Nenangin detak jantung' },
+    { id: 'ultrasound', name: 'Ultrasound', itemId: 4316, key: '9', desc: 'Nyari sumber penyakit' },
+    { id: 'clamp', name: 'Clamp', itemId: 4314, key: '0', desc: 'Nyetop darah total' },
+    { id: 'labkit', name: 'Lab Kit', itemId: 4318, key: 'L', desc: 'Bikin antibiotik 2x manjur' }
   ];
 
   const SURGERY_DIAGNOSES = [
     {
-      name: 'Severe Appendicitis',
-      icon: '🦠',
+      name: 'Usus buntu parah',
       requiredIncisions: 3,
-      requiresFix: 'Organ Removed',
-      feverRisk: 'High',
-      desc: 'Patient suffering acute appendix inflammation. Needs 3 incisions, antibiotic, organ removal, and closure.'
+      requiresFix: 'usus buntunya udah diangkat',
+      startTemp: 102.1
     },
     {
-      name: 'Compound Broken Femur',
-      icon: '🦴',
+      name: 'Tulang paha patah dua',
       requiredIncisions: 2,
       brokenBones: 2,
-      requiresFix: 'Bones Pinned',
-      feverRisk: 'Medium',
-      desc: 'Severe shattered bone fracture. Needs 2 incisions, pins to align bones, and wound closure.'
+      requiresFix: 'tulangnya udah nyambung',
+      startTemp: 99.1
     },
     {
-      name: 'Massive Heart Attack',
-      icon: '🫀',
+      name: 'Serangan jantung',
       requiredIncisions: 4,
-      requiresFix: 'Bypass Complete',
-      feverRisk: 'Low',
-      pulseRisk: 'Critical',
-      desc: 'Cardiovascular blockage. Maintain heart rate, make 4 incisions, fix bypass, and stitch wounds.'
+      requiresFix: 'jalur darahnya udah lancar lagi',
+      startTemp: 99.1
     },
     {
-      name: 'Alien Parasite Infection',
-      icon: '👾',
+      name: 'Parasit alien',
       requiredIncisions: 3,
       requiresScan: true,
-      requiresFix: 'Parasite Extracted',
-      feverRisk: 'Critical',
-      desc: 'Extraterrestrial pathogen inside abdomen. Use Ultrasound/Lab Kit, lower fever, extract parasite, and close.'
+      requiresFix: 'parasitnya udah dikeluarin',
+      startTemp: 104.6
     },
     {
-      name: 'Kidney Stone Obstruction',
-      icon: '💎',
+      name: 'Batu ginjal',
       requiredIncisions: 2,
-      requiresFix: 'Stone Removed',
-      feverRisk: 'Medium',
-      desc: 'Large calcified obstruction. Incise, clamp hemorrhage, remove stone, and close.'
+      requiresFix: 'batunya udah diangkat',
+      startTemp: 99.1
     }
   ];
+
+  const PATIENT_NAMES = ['Budi', 'Sari', 'Growch', 'Joko', 'Mas Dirt', 'Bu Lava', 'Kak Pepper'];
+  const ANESTHESIA_SECONDS = 18;
+  const ARREST_SECONDS = 10;
+  const NORMAL_TEMP = 98.6;
+  const HIGH_FEVER = 102;
+  const NEW_STATS = { completed: 0, failed: 0, skillLevel: 1, xp: 0 };
+
+  const STATUS_LABELS = {
+    'Awake': 'Sadar',
+    'Anesthetized': 'Tidur',
+    'Waking Up': 'Mau bangun',
+    'Cardiac Arrest': 'Jantung berhenti'
+  };
 
   class GTSurgerySimulator {
     constructor() {
       this.active = false;
       this.patient = null;
-      this.stats = { completed: 0, failed: 0, skillLevel: 1, xp: 0 };
+      this.result = null; // 'won' | 'lost' once the operation is over
+      this.stats = { ...NEW_STATS };
       this.log = [];
       this.timer = null;
+      this.view = null;
       this.loadStats();
     }
 
     loadStats() {
       try {
-        const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('gt_surge_stats') : null;
-        if (raw) this.stats = JSON.parse(raw);
+        this.stats = { ...NEW_STATS, ...JSON.parse(localStorage.getItem('gt_surge_stats')) };
       } catch (_) {
-        this.stats = { completed: 0, failed: 0, skillLevel: 1, xp: 0 };
+        this.stats = { ...NEW_STATS };
       }
     }
 
     saveStats() {
       try {
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('gt_surge_stats', JSON.stringify(this.stats));
-        }
+        localStorage.setItem('gt_surge_stats', JSON.stringify(this.stats));
       } catch (_) {}
     }
 
     startNewSurgery() {
-      const diag = SURGERY_DIAGNOSES[Math.floor(Math.random() * SURGERY_DIAGNOSES.length)];
+      const diagnosis = SURGERY_DIAGNOSES[Math.floor(Math.random() * SURGERY_DIAGNOSES.length)];
       this.active = true;
+      this.result = null;
       this.patient = {
-        name: ['Dr. Growtopian', 'Seth Patient', 'Hamumu Survivor', 'World Lock Fan', 'Cosmic Explorer'][Math.floor(Math.random() * 5)],
-        diagnosis: diag,
+        name: PATIENT_NAMES[Math.floor(Math.random() * PATIENT_NAMES.length)],
+        diagnosis,
         pulse: 75,
-        temp: 98.6 + (diag.feverRisk === 'High' ? 3.5 : (diag.feverRisk === 'Critical' ? 6.0 : 0.5)),
-        status: 'Awake', // Awake, Falling Asleep, Anesthetized, Waking Up
+        temp: diagnosis.startTemp,
+        status: 'Awake',
         anesthesiaDuration: 0,
+        arrestCountdown: 0,
         bleeding: 0, // 0 to 5
         incisions: 0,
         fixed: false,
-        scanned: !diag.requiresScan,
-        brokenBones: diag.brokenBones || 0,
+        scanned: !diagnosis.requiresScan,
+        labDone: false,
+        brokenBones: diagnosis.brokenBones || 0,
         bonesFixed: 0,
         timeElapsed: 0
       };
-
-      this.log = [`🏥 Patient ${this.patient.name} admitted on surgical table. Diagnosis: ${diag.name}`];
-      this.playSfx('switch', 1.0, 0.4);
+      this.log = [];
+      this.addLog(`${this.patient.name} masuk ruang operasi: ${diagnosis.name.toLowerCase()}.`);
+      this.playSfx('switch', 1, 0.4);
       this.updateAdvisor();
       this.render();
       this.startLoop();
     }
 
     startLoop() {
-      if (this.timer) clearInterval(this.timer);
-      this.timer = setInterval(() => {
-        if (!this.active || !this.patient) return;
-        this.patient.timeElapsed += 1;
+      this.stopLoop();
+      this.timer = setInterval(() => this.tick(), 1000);
+      this.timer.unref?.(); // Node only: tests should be able to finish
+    }
 
-        // Anesthesia wear off
-        if (this.patient.anesthesiaDuration > 0) {
-          this.patient.anesthesiaDuration -= 1;
-          if (this.patient.anesthesiaDuration <= 2) {
-            this.patient.status = 'Waking Up';
-          }
-        } else if (this.patient.status === 'Anesthetized' || this.patient.status === 'Waking Up') {
-          this.patient.status = 'Awake';
-          this.addLog('⚠️ Patient woke up from anesthesia!');
-          this.patient.pulse += 25;
-        }
+    stopLoop() {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
 
-        // Bleeding increases heart rate and lowers survival
-        if (this.patient.bleeding > 0) {
-          this.patient.pulse += this.patient.bleeding * 1.5;
-          if (Math.random() < 0.25) this.addLog('🩸 Patient is losing blood rapidly!');
-        }
+    /* The operation waits while another page is open. */
+    leave() {
+      this.stopLoop();
+    }
 
-        // Fever progression
-        if (this.patient.temp > 104) {
-          this.patient.pulse += 4;
-        }
+    tick() {
+      const p = this.patient;
+      if (!this.active || !p) return;
+      p.timeElapsed += 1;
 
-        // Check Cardiac Arrest
-        if (this.patient.pulse > 160) {
-          this.patient.pulse = 0;
-          this.patient.status = 'Cardiac Arrest';
-          this.addLog('⚡ FLATLINE! Heart stopped! Use Defibrillator immediately!');
-          this.playSfx('ouch', 0.8, 0.8);
-        } else if (this.patient.pulse < 40 && this.patient.pulse > 0) {
-          this.patient.pulse = 0;
-          this.patient.status = 'Cardiac Arrest';
-          this.addLog('⚡ Flatline! Severe bradycardia heart failure!');
-          this.playSfx('ouch', 0.8, 0.8);
-        }
-
-        // Check Failure
-        if (this.patient.pulse === 0 && this.patient.timeElapsed % 8 === 0 && this.patient.status === 'Cardiac Arrest') {
-          this.failSurgery('Patient succumbed to cardiac arrest.');
+      if (p.status === 'Cardiac Arrest') {
+        p.arrestCountdown -= 1;
+        if (p.arrestCountdown <= 0) {
+          this.failSurgery('jantungnya kelamaan berhenti');
           return;
         }
+      } else {
+        this.tickAnesthesia(p);
+        if (p.bleeding > 0) p.pulse += Math.ceil(p.bleeding * 1.5);
+        if (p.temp > 104) p.pulse += 4;
+        if (p.bleeding === 0 && p.temp <= HIGH_FEVER && p.pulse > 80) p.pulse -= 1;
+        this.checkHeart(p);
+      }
+      this.updateAdvisor();
+      this.refresh();
+    }
 
-        this.updateAdvisor();
-        this.renderVitalsOnly();
-      }, 1000);
+    tickAnesthesia(p) {
+      if (p.anesthesiaDuration === 0) return;
+      p.anesthesiaDuration -= 1;
+      if (p.anesthesiaDuration > 0) {
+        if (p.anesthesiaDuration <= 4) p.status = 'Waking Up';
+        return;
+      }
+      p.status = 'Awake';
+      if (p.incisions > 0) {
+        p.pulse += 25;
+        this.addLog('Pasien kebangun pas badannya masih kebuka! Detaknya langsung naik.', 'bad');
+      } else {
+        this.addLog('Biusnya abis, pasien bangun.');
+      }
+    }
+
+    checkHeart(p) {
+      if (p.pulse <= 160 && p.pulse >= 40) return;
+      p.pulse = 0;
+      p.status = 'Cardiac Arrest';
+      p.anesthesiaDuration = 0;
+      p.arrestCountdown = ARREST_SECONDS;
+      this.addLog('Jantungnya berhenti! Buruan pake Defibrillator.', 'bad');
+      this.playSfx('ouch', 0.8, 0.8);
+    }
+
+    /* The problem gets fixed once everything needed to reach it is done. */
+    checkFixed(p) {
+      if (p.fixed || p.incisions < p.diagnosis.requiredIncisions) return;
+      if (!p.scanned || p.bonesFixed < p.brokenBones) return;
+      p.fixed = true;
+      this.addLog(`Beres, ${p.diagnosis.requiresFix}. Tinggal ditutup.`, 'good');
     }
 
     useTool(toolId) {
-      if (!this.active || !this.patient) return;
       const p = this.patient;
+      if (!this.active || !p) return;
 
-      switch(toolId) {
+      if (p.status === 'Cardiac Arrest' && toolId !== 'defibrillator') {
+        this.addLog('Nggak ngaruh, jantungnya lagi berhenti. Defibrillator dulu.', 'bad');
+      } else {
+        this.applyTool(toolId, p);
+        if (p.incisions === 0 && p.fixed) {
+          this.winSurgery();
+          return;
+        }
+        this.checkFixed(p);
+        if (p.status !== 'Cardiac Arrest') this.checkHeart(p);
+      }
+      this.updateAdvisor();
+      this.refresh();
+    }
+
+    applyTool(toolId, p) {
+      switch (toolId) {
         case 'anesthetic':
-          if (p.status === 'Anesthetized' && p.anesthesiaDuration > 10) {
+          if (p.anesthesiaDuration > 10) {
             p.pulse -= 15;
-            this.addLog('💉 Too much anesthetic! Pulse dropped.');
+            this.addLog('Kebanyakan bius, detaknya turun.', 'bad');
           } else {
             p.status = 'Anesthetized';
-            p.anesthesiaDuration = 18;
+            p.anesthesiaDuration = ANESTHESIA_SECONDS;
             p.pulse = Math.max(60, p.pulse - 10);
-            this.addLog('💉 Anesthetic administered. Patient is peacefully asleep.');
-            this.playSfx('squish', 1.0, 0.5);
+            this.addLog('Pasien tidur nyenyak.');
+            this.playSfx('squish', 1, 0.5);
           }
           break;
 
         case 'scalpel':
-          if (p.status !== 'Anesthetized') {
+          if (p.status === 'Awake') {
             p.pulse += 35;
             p.bleeding = Math.min(5, p.bleeding + 2);
-            this.addLog('⚠️ Scalpel used while patient was awake! Severe trauma!');
-            this.playSfx('ouch', 1.0, 0.7);
-          } else if (p.incisions >= p.diagnosis.requiredIncisions) {
+            this.addLog('Pasiennya masih sadar! Sakit banget itu.', 'bad');
+            this.playSfx('ouch', 1, 0.7);
+          } else if (p.fixed || p.incisions >= p.diagnosis.requiredIncisions) {
             p.bleeding = Math.min(5, p.bleeding + 2);
-            this.addLog('⚠️ Unnecessary incision made! Bleeding increased.');
+            this.addLog('Sayatannya udah cukup, malah nambah darah.', 'bad');
           } else {
             p.incisions += 1;
             p.bleeding = Math.min(5, p.bleeding + 1);
-            this.addLog(`🗡️ Incision ${p.incisions}/${p.diagnosis.requiredIncisions} created.`);
+            this.addLog(`Sayatan ${p.incisions} dari ${p.diagnosis.requiredIncisions}.`);
             this.playSfx('pop', 1.2, 0.5);
-
-            if (p.incisions >= p.diagnosis.requiredIncisions && p.scanned) {
-              p.fixed = true;
-              this.addLog(`✅ Surgical site reached: ${p.diagnosis.requiresFix}!`);
-            }
           }
           break;
 
         case 'sponge':
           if (p.bleeding > 0) {
             p.bleeding = Math.max(0, p.bleeding - 2);
-            this.addLog('🧽 Sponge soaked up bleeding site.');
+            this.addLog(p.bleeding > 0 ? 'Darahnya berkurang.' : 'Darahnya bersih.');
             this.playSfx('squish', 1.1, 0.5);
           } else {
-            this.addLog('🧽 Surgical area is clean.');
+            this.addLog('Udah bersih kok.');
           }
           break;
 
         case 'antibiotic':
-          if (p.temp > 98.6) {
-            p.temp = Math.max(98.6, p.temp - 2.8);
-            this.addLog(`💊 Antibiotic reduced fever to ${p.temp.toFixed(1)}°F.`);
+          if (p.temp > NORMAL_TEMP) {
+            p.temp = Math.max(NORMAL_TEMP, p.temp - (p.labDone ? 5.6 : 2.8));
+            this.addLog(`Demamnya turun ke ${p.temp.toFixed(1)}°F.`);
             this.playSfx('pop', 0.9, 0.5);
           } else {
-            this.addLog('💊 Antibiotics administered preventative.');
+            this.addLog('Suhunya udah normal.');
           }
           break;
 
         case 'stitches':
           if (p.incisions > 0) {
-            if (!p.fixed && p.incisions >= p.diagnosis.requiredIncisions) {
-              this.addLog('⚠️ Warning: Internal operation not finished before stitching!');
-            }
             p.incisions -= 1;
             p.bleeding = Math.max(0, p.bleeding - 1);
-            this.addLog(`🧵 Stitched incision. ${p.incisions} remaining.`);
+            this.addLog(
+              p.fixed
+                ? `Jahit satu, sisa ${p.incisions}.`
+                : 'Kejahit, padahal operasinya belum selesai. Nanti harus disayat lagi.',
+              p.fixed ? '' : 'bad'
+            );
             this.playSfx('pop', 1.4, 0.5);
-
-            // Check Victory
-            if (p.incisions === 0 && p.fixed && (p.brokenBones === 0 || p.bonesFixed >= p.brokenBones)) {
-              this.winSurgery();
-              return;
-            }
           } else {
-            this.addLog('🧵 No open incisions to stitch.');
+            this.addLog('Nggak ada sayatan yang kebuka.');
           }
           break;
 
         case 'defibrillator':
-          if (p.pulse === 0 || p.status === 'Cardiac Arrest') {
+          if (p.status === 'Cardiac Arrest') {
             p.pulse = 72;
             p.status = 'Anesthetized';
-            this.addLog('⚡ CLEAR! Defibrillator shock revived the heart! Pulse 72 BPM.');
+            p.anesthesiaDuration = 10;
+            p.bleeding = Math.min(p.bleeding, 2);
+            this.addLog('Jantungnya nyala lagi!', 'good');
             this.playSfx('spark', 1.2, 0.8);
           } else {
             p.pulse += 30;
-            this.addLog('⚡ Defibrillator shocked an active heart! Arrhythmia triggered!');
+            this.addLog('Jantungnya masih jalan, malah kesetrum.', 'bad');
             this.playSfx('spark', 0.8, 0.6);
           }
           break;
 
         case 'pins':
-          if (p.brokenBones > 0 && p.bonesFixed < p.brokenBones) {
-            if (p.incisions > 0) {
-              p.bonesFixed += 1;
-              this.addLog(`📌 Surgical pin placed! Bone fracture ${p.bonesFixed}/${p.brokenBones} fixed.`);
-              this.playSfx('pop', 1.3, 0.6);
-              if (p.bonesFixed >= p.brokenBones) p.fixed = true;
-            } else {
-              this.addLog('📌 Cannot pin bones through closed skin! Make incision first.');
-            }
+          if (p.bonesFixed >= p.brokenBones) {
+            this.addLog('Nggak ada tulang yang patah.');
+          } else if (p.incisions < p.diagnosis.requiredIncisions) {
+            this.addLog('Tulangnya belum keliatan, sayat dulu.', 'bad');
           } else {
-            this.addLog('📌 No broken bones require pinning.');
+            p.bonesFixed += 1;
+            this.addLog(`Tulang ${p.bonesFixed} dari ${p.brokenBones} kepasang.`);
+            this.playSfx('pop', 1.3, 0.6);
           }
           break;
 
         case 'transfusion':
-          p.pulse = Math.max(65, Math.min(95, p.pulse + 15));
-          this.addLog('🩸 Blood transfusion administered. Patient vitals stabilized.');
+          p.pulse = p.pulse > 95 ? Math.max(75, p.pulse - 30) : Math.max(75, p.pulse);
+          this.addLog('Darah masuk, detaknya lebih tenang.');
           this.playSfx('squish', 0.9, 0.5);
           break;
 
         case 'ultrasound':
+          this.addLog(p.scanned ? 'Hasil scan-nya sama aja.' : 'Ketemu sumber penyakitnya.');
           p.scanned = true;
-          this.addLog('📡 Ultrasound scan complete. Internal pathology pinpointed!');
-          if (p.incisions >= p.diagnosis.requiredIncisions) p.fixed = true;
           this.playSfx('pop', 0.8, 0.6);
           break;
 
         case 'clamp':
           if (p.bleeding > 0) {
             p.bleeding = 0;
-            this.addLog('🗜️ Surgical clamp attached! Bleeding completely halted.');
+            this.addLog('Pembuluhnya dijepit, darahnya berhenti.');
             this.playSfx('pop', 1.5, 0.5);
           } else {
-            this.addLog('🗜️ No active hemorrhage to clamp.');
+            this.addLog('Nggak ada yang perlu dijepit.');
           }
           break;
 
         case 'labkit':
-          p.temp = Math.max(98.6, p.temp - 4.0);
-          this.addLog('🧪 Lab kit identified pathogen and created tailored antidote!');
+          this.addLog(p.labDone ? 'Hasil lab-nya udah ada.' : 'Hasil lab keluar, antibiotiknya jadi 2x manjur.');
+          p.labDone = true;
           this.playSfx('pop', 1.1, 0.6);
           break;
       }
-
-      this.updateAdvisor();
-      this.render();
     }
 
     updateAdvisor() {
       const p = this.patient;
       if (!p) return;
-      let advice = '✅ Patient stable. Proceed with operation.';
-      let recTool = 'scalpel';
+      const { requiredIncisions } = p.diagnosis;
+      const advise = (recTool, advice) => { this.currentAdvice = { recTool, advice }; };
 
-      if (p.status === 'Cardiac Arrest' || p.pulse === 0) {
-        advice = '🚨 EMERGENCY! Flatline detected! Use DEFIBRILLATOR immediately!';
-        recTool = 'defibrillator';
+      if (p.status === 'Cardiac Arrest') {
+        advise('defibrillator', `Jantungnya berhenti! Pake Defibrillator, sisa ${p.arrestCountdown} detik.`);
+      } else if (p.pulse > 125) {
+        advise(...(p.bleeding > 0
+          ? ['clamp', 'Detaknya kenceng banget gara-gara darahnya. Jepit pake Clamp.']
+          : ['transfusion', 'Detaknya kenceng banget. Tenangin pake Transfusion.']));
       } else if (p.status === 'Awake') {
-        advice = '💉 Patient is awake! Administer ANESTHETIC before operating.';
-        recTool = 'anesthetic';
+        advise('anesthetic', 'Pasiennya sadar. Bius dulu pake Anesthetic.');
       } else if (p.status === 'Waking Up') {
-        advice = '💉 Anesthesia is wearing off! Administer ANESTHETIC to keep patient asleep.';
-        recTool = 'anesthetic';
+        advise('anesthetic', 'Biusnya mau abis, tambah Anesthetic.');
       } else if (p.bleeding >= 3) {
-        advice = '🩸 Heavy bleeding! Use CLAMP or SPONGE to stop blood loss.';
-        recTool = 'clamp';
+        advise('clamp', 'Darahnya deras. Jepit pake Clamp.');
       } else if (p.bleeding > 0) {
-        advice = '🧽 Active bleeding. Use SPONGE to clean incision site.';
-        recTool = 'sponge';
-      } else if (p.temp > 102.5) {
-        advice = '🌡️ High fever detected! Administer ANTIBIOTIC to lower infection.';
-        recTool = 'antibiotic';
-      } else if (p.diagnosis.requiresScan && !p.scanned) {
-        advice = '📡 Internal anomaly unknown. Run ULTRASOUND scan.';
-        recTool = 'ultrasound';
-      } else if (p.incisions < p.diagnosis.requiredIncisions) {
-        advice = `🗡️ Make incision (${p.incisions}/${p.diagnosis.requiredIncisions}) with SCALPEL.`;
-        recTool = 'scalpel';
-      } else if (p.brokenBones > 0 && p.bonesFixed < p.brokenBones) {
-        advice = `📌 Align and fix broken bones (${p.bonesFixed}/${p.brokenBones}) with PINS.`;
-        recTool = 'pins';
-      } else if (p.incisions > 0) {
-        advice = `🧵 Operation complete! Close all incisions (${p.incisions} remaining) with STITCHES.`;
-        recTool = 'stitches';
-      } else if (p.fixed && p.incisions === 0) {
-        advice = '🎉 All incisions closed and pathology cured! Surgery complete!';
-        recTool = 'stitches';
+        advise('sponge', 'Ada darah, bersihin pake Sponge.');
+      } else if (p.temp > HIGH_FEVER) {
+        advise('antibiotic', 'Demamnya tinggi. Kasih Antibiotics.');
+      } else if (p.fixed) {
+        advise('stitches', `Tinggal nutup ${p.incisions} sayatan pake Stitches.`);
+      } else if (!p.scanned) {
+        advise('ultrasound', 'Sumber penyakitnya belum ketauan. Scan pake Ultrasound.');
+      } else if (p.incisions < requiredIncisions) {
+        advise('scalpel', `Sayat pake Scalpel, baru ${p.incisions} dari ${requiredIncisions}.`);
+      } else {
+        advise('pins', `Sambung tulangnya pake Pins, baru ${p.bonesFixed} dari ${p.brokenBones}.`);
       }
-
-      this.currentAdvice = { advice, recTool };
     }
 
     winSurgery() {
-      this.active = false;
-      if (this.timer) clearInterval(this.timer);
+      this.finish('won');
       this.stats.completed += 1;
       this.stats.xp += 1000;
       this.stats.skillLevel = Math.floor(this.stats.xp / 3000) + 1;
       this.saveStats();
-
-      this.addLog(`🎉 SUCCESS! ${this.patient.name} was successfully cured and saved!`);
-      this.playSfx('success', 1.0, 0.8);
+      this.addLog(`${this.patient.name} selamat dalam ${this.patient.timeElapsed} detik.`, 'good');
+      this.playSfx('success', 1, 0.8);
       this.render();
     }
 
     failSurgery(reason) {
-      this.active = false;
-      if (this.timer) clearInterval(this.timer);
+      this.finish('lost');
       this.stats.failed += 1;
       this.saveStats();
-
-      this.addLog(`💀 SURGERY FAILED! ${reason}`);
+      this.addLog(`${this.patient.name} nggak ketolong, ${reason}.`, 'bad');
       this.playSfx('ouch', 0.8, 0.8);
       this.render();
     }
 
-    addLog(msg) {
-      this.log.unshift(msg);
-      if (this.log.length > 20) this.log.pop();
+    finish(result) {
+      this.active = false;
+      this.result = result;
+      this.stopLoop();
+    }
+
+    addLog(text, tone = '') {
+      this.log.unshift({ text, tone, at: this.patient.timeElapsed });
+      this.log.length = Math.min(this.log.length, 20);
     }
 
     playSfx(name, rate = 1.0, vol = 0.5) {
@@ -399,154 +417,181 @@
       if (typeof document === 'undefined') return;
       const container = document.getElementById(containerId);
       if (!container) return;
-
       const p = this.patient;
-      const adv = this.currentAdvice || { advice: 'Ready to operate.', recTool: 'anesthetic' };
+      const { completed, failed, skillLevel, xp } = this.stats;
 
       container.innerHTML = `
-        <div class="surge-dashboard">
-          <!-- Top Stats Bar -->
-          <div class="surge-stats-bar">
-            <div class="surge-stat-item">
-              <span class="surge-stat-val text-cyan">Level ${this.stats.skillLevel}</span>
-              <span class="surge-stat-lbl">Surgeon Rank</span>
-            </div>
-            <div class="surge-stat-item">
-              <span class="surge-stat-val text-green">${this.stats.completed}</span>
-              <span class="surge-stat-lbl">Surgeries Saved</span>
-            </div>
-            <div class="surge-stat-item">
-              <span class="surge-stat-val text-red">${this.stats.failed}</span>
-              <span class="surge-stat-lbl">Failed</span>
-            </div>
-            <div class="surge-stat-item">
-              <span class="surge-stat-val text-yellow">⚡ ${this.stats.xp.toLocaleString()}</span>
-              <span class="surge-stat-lbl">Surgeon XP</span>
-            </div>
-            <button class="btn-start-surge" id="btn-start-surge">
-              ${this.active ? '🔄 Restart Surgery' : '🏥 Start New Surgery'}
-            </button>
+        <div class="panel surgery-bar">
+          <dl class="stat-row">
+            <div><dt>Level</dt><dd>${skillLevel}</dd></div>
+            <div><dt>Selamat</dt><dd>${completed}</dd></div>
+            <div><dt>Gagal</dt><dd>${failed}</dd></div>
+            <div><dt>XP</dt><dd>${xp.toLocaleString('en-US')}</dd></div>
+          </dl>
+          <button class="sp-btn ${this.active ? '' : 'sp-btn--primary'}" data-surgery-start type="button">
+            <i class="ico ico-${this.active ? 'reset' : 'pulse'}"></i>${p ? 'Pasien baru' : 'Mulai operasi'}
+          </button>
+        </div>
+        ${p ? this.getRoomMarkup(p) : `
+          <div class="empty-state">
+            <canvas class="gt-sprite" data-item-id="1256" width="32" height="32"></canvas>
+            <h3>Belum ada pasien</h3>
+            <p>Pencet Mulai operasi. Nanti dikasih tau tool mana yang harus dipake.</p>
           </div>
+        `}
+      `;
+      container.querySelector('[data-surgery-start]').addEventListener('click', () => this.startNewSurgery());
+      container.querySelectorAll('[data-tool]').forEach(button => {
+        button.addEventListener('click', () => this.useTool(button.dataset.tool));
+      });
+      window.paintItemSprites?.(container);
 
-          ${p ? `
-            <div class="surge-workspace">
-              <!-- Left: Hospital Vitals Monitor -->
-              <div class="surge-monitor-card">
-                <div class="surge-monitor-header">
-                  <div class="surge-patient-title">
-                    <span class="surge-patient-avatar">👤</span>
-                    <div>
-                      <h4 class="surge-patient-name">${p.name}</h4>
-                      <div class="surge-diagnosis-badge">${p.diagnosis.icon} ${p.diagnosis.name}</div>
-                    </div>
-                  </div>
-                  <div class="surge-timer-badge">⏱️ ${p.timeElapsed}s</div>
-                </div>
+      this.view = container;
+      this.bindKeyboard();
+      this.refresh();
+      if (this.active && !this.timer) this.startLoop();
+    }
 
-                <div class="surge-vitals-grid">
-                  <!-- Heart Rate / Pulse -->
-                  <div class="surge-vital-box ${p.pulse === 0 ? 'critical' : (p.pulse > 110 ? 'warning' : 'normal')}">
-                    <div class="vital-title">🫀 HEART RATE</div>
-                    <div class="vital-value" id="vital-pulse">${p.pulse} <small>BPM</small></div>
-                    <div class="ecg-line-wrap"><div class="ecg-pulse-anim ${p.pulse === 0 ? 'flatline' : ''}"></div></div>
-                  </div>
+    getRoomMarkup(p) {
+      const vital = (key, icon, label) => `
+        <div class="vital" data-vital="${key}">
+          <span class="vital-label"><i class="ico ico-${icon}"></i>${label}</span>
+          <strong></strong>
+          <small></small>
+          ${key === 'pulse' ? '<span class="ecg"><i></i></span>' : ''}
+        </div>`;
+      const step = (key, label) => `<li data-step="${key}"><i class="ico ico-check"></i><span>${label}</span></li>`;
 
-                  <!-- Temperature -->
-                  <div class="surge-vital-box ${p.temp > 103 ? 'critical' : (p.temp > 100 ? 'warning' : 'normal')}">
-                    <div class="vital-title">🌡️ TEMPERATURE</div>
-                    <div class="vital-value" id="vital-temp">${p.temp.toFixed(1)} <small>°F</small></div>
-                    <div class="vital-sub">${p.temp > 100 ? 'High Fever' : 'Normal'}</div>
-                  </div>
-
-                  <!-- Consciousness / Anesthesia -->
-                  <div class="surge-vital-box ${p.status === 'Awake' ? 'warning' : 'normal'}">
-                    <div class="vital-title">💉 ANESTHESIA</div>
-                    <div class="vital-value" id="vital-status">${p.status}</div>
-                    <div class="vital-sub">Sleep timer: ${p.anesthesiaDuration}s</div>
-                  </div>
-
-                  <!-- Bleeding & Incisions -->
-                  <div class="surge-vital-box ${p.bleeding > 2 ? 'critical' : (p.bleeding > 0 ? 'warning' : 'normal')}">
-                    <div class="vital-title">🩸 BLEEDING & WOUNDS</div>
-                    <div class="vital-value" id="vital-bleed">${p.bleeding > 0 ? 'Level ' + p.bleeding : 'None'}</div>
-                    <div class="vital-sub">Open Incisions: ${p.incisions}</div>
-                  </div>
-                </div>
-
-                <!-- Smart Surgery Assistant Advice Box -->
-                <div class="surge-advisor-card">
-                  <div class="advisor-title">🤖 SMART SURGERY ASSISTANT (ANTI-FAIL GUIDE)</div>
-                  <div class="advisor-text">${adv.advice}</div>
-                </div>
-
-                <!-- Live Surgery Log -->
-                <div class="surge-log-box">
-                  <div class="surge-log-header">📋 Operation Log</div>
-                  <div class="surge-log-list">
-                    ${this.log.map(l => `<div class="surge-log-line">${l}</div>`).join('')}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Right: Surgical Tools Tray -->
-              <div class="surge-tools-panel">
-                <h3 class="surge-tools-title">🧰 Surgical Instrument Tray</h3>
-                <div class="surge-tools-grid">
-                  ${SURGERY_TOOLS.map(t => `
-                    <button class="surge-tool-btn ${adv.recTool === t.id ? 'recommended' : ''}" data-tool="${t.id}" title="${t.name}: ${t.desc}">
-                      <div class="surge-tool-icon">${t.icon}</div>
-                      <div class="surge-tool-name">${t.name}</div>
-                      <div class="surge-tool-key">[${t.key}]</div>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
+      return `
+        <div class="surgery-room">
+          <section class="panel surgery-patient">
+            <header class="panel-head">
+              <h3>${p.name}, ${p.diagnosis.name.toLowerCase()}</h3>
+              <span class="muted" data-surgery-time></span>
+            </header>
+            <div class="vitals">
+              ${vital('pulse', 'heart', 'Detak jantung')}
+              ${vital('temp', 'thermometer', 'Suhu')}
+              ${vital('sleep', 'moon', 'Bius')}
+              ${vital('blood', 'droplet', 'Darah')}
             </div>
-          ` : `
-            <div class="surge-empty-state">
-              <div class="empty-icon">🏥</div>
-              <h3>Hospital Operating Theater Ready</h3>
-              <p>Click "Start New Surgery" above to receive an incoming Growtopia medical emergency!</p>
+            <ol class="surgery-steps">
+              ${p.diagnosis.requiresScan ? step('scan', 'Scan') : ''}
+              ${step('cut', 'Sayat')}
+              ${p.brokenBones ? step('bones', 'Sambung tulang') : ''}
+              ${step('close', 'Jahit')}
+            </ol>
+            <h4>Catatan operasi</h4>
+            <ul class="surgery-log"></ul>
+          </section>
+          <section class="panel surgery-tray">
+            <p class="surgery-advice" role="status"></p>
+            <div class="surgery-tools">
+              ${SURGERY_TOOLS.map(tool => `
+                <button class="surgery-tool" data-tool="${tool.id}" type="button">
+                  <canvas class="gt-sprite" data-item-id="${tool.itemId}" width="32" height="32"></canvas>
+                  <strong>${tool.name}</strong>
+                  <small>${tool.desc}</small>
+                  <kbd>${tool.key}</kbd>
+                </button>
+              `).join('')}
             </div>
-          `}
+          </section>
         </div>
       `;
-
-      this.bindEvents(container);
     }
 
-    renderVitalsOnly() {
-      if (!this.patient) return;
+    /* Only what changed gets touched, so focus and hover survive every tick. */
+    refresh() {
       const p = this.patient;
-      const pulseEl = document.getElementById('vital-pulse');
-      const tempEl = document.getElementById('vital-temp');
-      const statusEl = document.getElementById('vital-status');
-      const bleedEl = document.getElementById('vital-bleed');
+      if (!this.view || !p) return;
+      const find = selector => this.view.querySelector(selector);
+      const setVital = (key, level, value, note) => {
+        const element = find(`[data-vital="${key}"]`);
+        element.dataset.level = level;
+        element.querySelector('strong').textContent = value;
+        element.querySelector('small').textContent = note;
+      };
+      const isArrest = p.status === 'Cardiac Arrest';
 
-      if (pulseEl) pulseEl.innerHTML = `${p.pulse} <small>BPM</small>`;
-      if (tempEl) tempEl.innerHTML = `${p.temp.toFixed(1)} <small>°F</small>`;
-      if (statusEl) statusEl.textContent = p.status;
-      if (bleedEl) bleedEl.textContent = p.bleeding > 0 ? 'Level ' + p.bleeding : 'None';
+      setVital(
+        'pulse',
+        isArrest || p.pulse > 125 ? 'bad' : p.pulse > 100 || p.pulse < 60 ? 'warn' : 'ok',
+        p.pulse,
+        isArrest ? 'berhenti' : 'bpm'
+      );
+      find('.ecg').style.setProperty('--beat', `${60 / Math.max(p.pulse, 40)}s`);
+      find('.ecg').classList.toggle('is-flat', isArrest || !this.active);
+      setVital(
+        'temp',
+        p.temp > 104 ? 'bad' : p.temp > HIGH_FEVER ? 'warn' : 'ok',
+        `${p.temp.toFixed(1)}°F`,
+        p.temp > HIGH_FEVER ? 'demam tinggi' : p.temp > 100 ? 'agak anget' : 'normal'
+      );
+      setVital(
+        'sleep',
+        isArrest ? 'bad' : p.status === 'Anesthetized' ? 'ok' : 'warn',
+        STATUS_LABELS[p.status],
+        p.anesthesiaDuration ? `sisa ${p.anesthesiaDuration} detik` : 'nggak dibius'
+      );
+      setVital(
+        'blood',
+        p.bleeding > 2 ? 'bad' : p.bleeding > 0 ? 'warn' : 'ok',
+        p.bleeding ? `Level ${p.bleeding}` : 'Bersih',
+        `${p.incisions} sayatan kebuka`
+      );
+
+      find('[data-surgery-time]').textContent = `${p.timeElapsed} detik`;
+      const isWon = this.result === 'won';
+      const steps = {
+        scan: p.scanned,
+        cut: p.fixed || p.incisions >= p.diagnosis.requiredIncisions,
+        bones: p.bonesFixed >= p.brokenBones,
+        close: isWon
+      };
+      this.view.querySelectorAll('[data-step]').forEach(element => {
+        element.classList.toggle('is-done', steps[element.dataset.step]);
+      });
+
+      const advice = find('.surgery-advice');
+      const adviceText = isWon
+        ? `${p.name} selamat! Mau lanjut pasien berikutnya?`
+        : this.result
+          ? `${p.name} nggak ketolong. Coba pasien baru.`
+          : this.currentAdvice.advice;
+      if (advice.textContent !== adviceText) advice.textContent = adviceText;
+      advice.dataset.tone = isWon ? 'good' : this.result || isArrest ? 'bad' : '';
+      this.view.querySelectorAll('[data-tool]').forEach(button => {
+        button.disabled = !this.active;
+        button.classList.toggle(
+          'is-suggested',
+          this.active && button.dataset.tool === this.currentAdvice.recTool
+        );
+      });
+
+      find('.surgery-log').replaceChildren(...this.log.map(({ text, tone, at }) => {
+        const line = document.createElement('li');
+        line.dataset.tone = tone;
+        const time = document.createElement('span');
+        time.textContent = `${at}s`;
+        line.append(time, text);
+        return line;
+      }));
     }
 
-    bindEvents(container) {
-      const startBtn = container.querySelector('#btn-start-surge');
-      if (startBtn) {
-        startBtn.addEventListener('click', () => this.startNewSurgery());
-      }
-
-      container.querySelectorAll('.surge-tool-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const toolId = btn.getAttribute('data-tool');
-          this.useTool(toolId);
-        });
+    bindKeyboard() {
+      if (this.isKeyboardBound) return;
+      this.isKeyboardBound = true;
+      document.addEventListener('keydown', event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+        if (!this.active || !this.view.offsetParent) return;
+        const tool = SURGERY_TOOLS.find(({ key }) => key === event.key.toUpperCase());
+        if (tool) this.useTool(tool.id);
       });
     }
   }
 
-  if (typeof window !== 'undefined') {
-    window.GTSurgerySimulator = new GTSurgerySimulator();
-  }
+  window.GTSurgerySimulator = new GTSurgerySimulator();
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { GTSurgerySimulator, SURGERY_TOOLS, SURGERY_DIAGNOSES };
   }

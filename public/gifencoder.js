@@ -5,10 +5,11 @@
 */
 
 class SimpleGIFEncoder {
-  constructor(width, height, delayMs = 150) {
+  constructor(width, height, delayMs = 150, scale = 1) {
     this.width = width;
     this.height = height;
     this.delayMs = delayMs;
+    this.scale = scale; // whole number, every pixel becomes scale x scale
     this.frames = [];
   }
 
@@ -24,8 +25,8 @@ class SimpleGIFEncoder {
     this.writeString(buffer, "GIF89a");
     
     // 2. Logical Screen Descriptor
-    this.writeUInt16(buffer, this.width);
-    this.writeUInt16(buffer, this.height);
+    this.writeUInt16(buffer, this.width * this.scale);
+    this.writeUInt16(buffer, this.height * this.scale);
     
     // Global Color Table Flag: 0, Color Resolution: 7, Sort: 0, Size: 0
     buffer.push(0x70); 
@@ -53,6 +54,7 @@ class SimpleGIFEncoder {
     this.writeNetscapeLoop(buffer);
 
     // 3. Render Frames
+    const closestColors = new Map();
     const delayHundredths = Math.round(this.delayMs / 10);
     
     for (let f = 0; f < this.frames.length; f++) {
@@ -71,8 +73,8 @@ class SimpleGIFEncoder {
       buffer.push(0x2C);
       this.writeUInt16(buffer, 0); // Left
       this.writeUInt16(buffer, 0); // Top
-      this.writeUInt16(buffer, this.width);
-      this.writeUInt16(buffer, this.height);
+      this.writeUInt16(buffer, this.width * this.scale);
+      this.writeUInt16(buffer, this.height * this.scale);
       buffer.push(0x00); // Local Color Table Flag: 0
 
       // Map pixels to palette indices
@@ -87,14 +89,20 @@ class SimpleGIFEncoder {
         if (a < 16) {
           indexedPixels[i] = transparentIndex !== -1 ? transparentIndex : 0;
         } else {
-          indexedPixels[i] = this.findClosestColor(palette, r, g, b, transparentIndex);
+          const key = (r << 16) | (g << 8) | b;
+          let color = closestColors.get(key);
+          if (color === undefined) {
+            color = this.findClosestColor(palette, r, g, b, transparentIndex);
+            closestColors.set(key, color);
+          }
+          indexedPixels[i] = color;
         }
       }
 
       // LZW Encode Frame Pixels
       const minCodeSize = Math.max(2, paletteBits + 1);
       buffer.push(minCodeSize);
-      this.lzwEncode(buffer, indexedPixels, minCodeSize);
+      this.lzwEncode(buffer, this.upscale(indexedPixels), minCodeSize);
       buffer.push(0x00); // Block terminator
     }
 
@@ -103,8 +111,28 @@ class SimpleGIFEncoder {
     return new Uint8Array(buffer);
   }
 
+  upscale(pixels) {
+    if (this.scale === 1) return pixels;
+    const outWidth = this.width * this.scale;
+    const result = new Uint8Array(outWidth * this.height * this.scale);
+    for (let i = 0; i < result.length; i++) {
+      const x = Math.floor((i % outWidth) / this.scale);
+      const y = Math.floor(i / outWidth / this.scale);
+      result[i] = pixels[y * this.width + x];
+    }
+    return result;
+  }
+
+  /* Sprites nearly always fit in 255 colours, so keep them exact. Close shades
+     are only merged when there are too many. */
   buildGlobalPalette() {
+    const exact = this.collectColors(0xFF);
+    return exact.isFull ? this.collectColors(0xF8) : exact;
+  }
+
+  collectColors(channelMask) {
     const colorMap = new Map();
+    let isFull = false;
     // Index 0 reserved for transparent
     const palette = [{ r: 0, g: 0, b: 0 }];
     const transparentIndex = 0;
@@ -114,14 +142,17 @@ class SimpleGIFEncoder {
       for (let i = 0; i < data.length; i += 4) {
         const a = data[i + 3];
         if (a >= 16) {
-          // Quantize to 5-bit per channel for crisp 256 color GIF palette
-          const r = data[i] & 0xF8;
-          const g = data[i + 1] & 0xF8;
-          const b = data[i + 2] & 0xF8;
+          const r = data[i] & channelMask;
+          const g = data[i + 1] & channelMask;
+          const b = data[i + 2] & channelMask;
           const key = (r << 16) | (g << 8) | b;
-          if (!colorMap.has(key) && palette.length < 256) {
-            colorMap.set(key, palette.length);
-            palette.push({ r: data[i], g: data[i + 1], b: data[i + 2] });
+          if (!colorMap.has(key)) {
+            if (palette.length < 256) {
+              colorMap.set(key, palette.length);
+              palette.push({ r: data[i], g: data[i + 1], b: data[i + 2] });
+            } else {
+              isFull = true;
+            }
           }
         }
       }
@@ -132,7 +163,7 @@ class SimpleGIFEncoder {
       palette.push({ r: 255, g: 255, b: 255 });
     }
 
-    return { palette, transparentIndex };
+    return { palette, transparentIndex, isFull };
   }
 
   findClosestColor(palette, r, g, b, transIdx) {

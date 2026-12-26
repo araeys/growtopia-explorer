@@ -34,17 +34,60 @@
         onWorldChange: externalOnWorldChange = () => {},
         onToolChange = () => {},
         onHotbarChange = () => {},
-        onStatusMessage = () => {}
+        onStatusMessage = () => {},
+        onStateChange = () => {}
       } = options;
 
       function onWorldChange(w) {
         externalOnWorldChange(w);
+        autosavePaused = false;
         scheduleAutosave();
+      }
+
+      // One snapshot of everything the toolbar shows. Sent after a render, only when it changed.
+      let lastStateKey = "";
+      function getState() {
+        const focus = player.active
+          ? { x: Math.floor((player.x + player.width / 2) / TILE_SIZE), y: Math.floor((player.y + player.height / 2) / TILE_SIZE) }
+          : hoveredTile;
+        const inside = focus.x >= 0 && focus.x < world.width && focus.y >= 0 && focus.y < world.height;
+        return {
+          tool: activeTool,
+          zoom: Math.round(viewport.zoom * 100),
+          tileX: inside ? focus.x : null,
+          tileY: inside ? focus.y : null,
+          flipped: isFlipped,
+          grid: showGrid,
+          playing: player.active,
+          moderator: player.moderatorMode,
+          music: sequencer.isPlaying,
+          musicLoop: sequencer.loop,
+          bpm: sequencer.bpm,
+          canUndo: undoStack.length > 0,
+          canRedo: redoStack.length > 0,
+          hasClipboard: clipboard.active,
+          selectionW: selection.active ? Math.abs(selection.endX - selection.startX) + 1 : 0,
+          selectionH: selection.active ? Math.abs(selection.endY - selection.startY) + 1 : 0,
+          hasOverlay: Boolean(world.renderOverlayImage),
+          weather: world.weather,
+          name: world.name,
+          width: world.width,
+          height: world.height
+        };
+      }
+
+      function notifyState() {
+        const state = getState();
+        const key = Object.values(state).join("|");
+        if (key === lastStateKey) return;
+        lastStateKey = key;
+        onStateChange(state);
       }
 
       const itemsById = new Map();
       const defaultHotbarIds = [2, 14, 8, 20, 6, 4, 248, 114, 6176, 6514];
       const hotbar = new Array(10).fill(null);
+      const pendingHotbarIds = new Array(10).fill(0); // saved slots waiting for the item list to load
 
       let activeHotbarIndex = 0;
       let activeTool = "pencil"; // pencil, eraser, picker, bucket, select, flip, preview
@@ -79,6 +122,7 @@
         height: 0,
         fg: null,
         bg: null,
+        paint: null,
         flags: null
       };
 
@@ -177,6 +221,13 @@
       let isSelecting = false;
       let hoveredTile = { x: -1, y: -1 };
 
+      let spaceHeld = false;
+      let strokeSaved = false; // a drag with the fist is one undo step
+      let strokeOnTouch = false;
+      let editorView = null;   // where the camera was before Play Mode
+      let autosavePaused = false;
+      let smoothZoomTarget = viewport.zoom;
+
       // Undo / Redo Stacks
       const undoStack = [];
       const redoStack = [];
@@ -211,7 +262,11 @@
           });
         }
         for (let i = 0; i < hotbar.length; i++) {
-          if (defaultHotbarIds[i] && (!hotbar[i] || !hotbar[i].texture)) {
+          const saved = pendingHotbarIds[i] && itemsById.get(pendingHotbarIds[i]);
+          if (saved) {
+            hotbar[i] = saved;
+            pendingHotbarIds[i] = 0;
+          } else if (defaultHotbarIds[i] && (!hotbar[i] || !hotbar[i].texture)) {
             const found = itemsById.get(defaultHotbarIds[i]);
             if (found) hotbar[i] = found;
           } else if (hotbar[i]) {
@@ -224,6 +279,18 @@
       }
 
       reloadItems(itemsDb);
+
+      function restoreHotbar(ids) {
+        if (!Array.isArray(ids)) return;
+        ids.slice(0, hotbar.length).forEach((rawId, idx) => {
+          const id = Number(rawId);
+          if (!id) return;
+          const item = getItem(id);
+          pendingHotbarIds[idx] = item ? 0 : id;
+          if (item) hotbar[idx] = item;
+        });
+        onHotbarChange(hotbar, activeHotbarIndex);
+      }
 
       function getItem(id) {
         return itemsById.get(Number(id)) || null;
@@ -305,56 +372,49 @@
         });
       }
 
-      function pushUndoSnapshot(name = "Edit") {
-        if (undoStack.length >= MAX_HISTORY) {
-          undoStack.shift();
-        }
-        undoStack.push({
-          name,
+      function captureWorld() {
+        return {
+          width: world.width,
+          height: world.height,
+          name: world.name,
+          weather: world.weather,
+          weatherCode: world.weatherCode,
+          renderOverlayImage: world.renderOverlayImage || null,
           fg: new Uint16Array(world.fg),
           bg: new Uint16Array(world.bg),
           paint: world.paint ? new Uint16Array(world.paint) : new Uint16Array(world.fg.length),
           flags: new Uint8Array(world.flags)
-        });
+        };
+      }
+
+      function applyWorld(snapshot) {
+        const resized = snapshot.width !== world.width || snapshot.height !== world.height;
+        Object.assign(world, snapshot);
+        selection.active = false;
+        if (resized) centerViewport();
+        render();
+        onWorldChange(world);
+      }
+
+      function pushUndoSnapshot() {
+        if (undoStack.length >= MAX_HISTORY) {
+          undoStack.shift();
+        }
+        undoStack.push(captureWorld());
         redoStack.length = 0;
       }
 
       function undo() {
         if (!undoStack.length) return false;
-        redoStack.push({
-          fg: new Uint16Array(world.fg),
-          bg: new Uint16Array(world.bg),
-          paint: world.paint ? new Uint16Array(world.paint) : new Uint16Array(world.fg.length),
-          flags: new Uint8Array(world.flags)
-        });
-        const prev = undoStack.pop();
-        world.fg.set(prev.fg);
-        world.bg.set(prev.bg);
-        if (!world.paint) world.paint = new Uint16Array(world.fg.length);
-        if (prev.paint) world.paint.set(prev.paint);
-        world.flags.set(prev.flags);
-        
-        render();
-        onWorldChange(world);
+        redoStack.push(captureWorld());
+        applyWorld(undoStack.pop());
         return true;
       }
 
       function redo() {
         if (!redoStack.length) return false;
-        undoStack.push({
-          fg: new Uint16Array(world.fg),
-          bg: new Uint16Array(world.bg),
-          paint: world.paint ? new Uint16Array(world.paint) : new Uint16Array(world.fg.length),
-          flags: new Uint8Array(world.flags)
-        });
-        const next = redoStack.pop();
-        world.fg.set(next.fg);
-        world.bg.set(next.bg);
-        if (!world.paint) world.paint = new Uint16Array(world.fg.length);
-        if (next.paint) world.paint.set(next.paint);
-        world.flags.set(next.flags);
-        render();
-        onWorldChange(world);
+        undoStack.push(captureWorld());
+        applyWorld(redoStack.pop());
         return true;
       }
 
@@ -1048,7 +1108,7 @@
 
       function loadCustomWorldState(newState) {
         if (!newState) return;
-        pushUndoSnapshot("Load World State");
+        pushUndoSnapshot();
         world.width = newState.width || world.width;
         world.height = newState.height || world.height;
         world.name = newState.name || world.name;
@@ -1209,6 +1269,7 @@
       function punchInteract(tileX, tileY, preciseWorldX, preciseWorldY) {
         const idx = getTileIndex(tileX, tileY);
         if (idx === -1) return false;
+        if (!isDrawing && !strokeOnTouch) strokeSaved = false;
 
         const fgId = world.fg[idx];
         const bgId = world.bg[idx];
@@ -1224,7 +1285,7 @@
           const rollVal = isRoulette ? Math.floor(Math.random() * 37) : (Math.floor(Math.random() * 6) + 1);
           playSfx("magic", 1.2, 0.7);
           spawnFloatingText(tileX, tileY, isRoulette ? ` [ ${rollVal} ]` : ` [ ${rollVal} ]`, "#fde047");
-          onStatusMessage(` ${fgItem.name} rolled: ${rollVal}!`);
+          onStatusMessage(`${fgItem.name} keluar ${rollVal}`);
           return true;
         }
 
@@ -1238,7 +1299,7 @@
             setWeather(matchedWeather.id);
             playSfx("magic", 1.1, 0.8);
             spawnFloatingText(tileX, tileY, ` ${matchedWeather.name}`, "#38bdf8");
-            onStatusMessage(` Activated Weather Machine: ${matchedWeather.name}!`);
+            onStatusMessage(`Cuaca jadi ${matchedWeather.name}`);
             return true;
           }
         }
@@ -1264,7 +1325,6 @@
           spawnPunchImpactEffect(tileX, tileY);
           playSfx("door_open", 1.0, 0.7);
           spawnFloatingText(tileX, tileY, ` Knock Knock!`, "#a7f3d0");
-          onStatusMessage(` Interacted with ${fgItem.name}!`);
           return true;
         }
 
@@ -1275,7 +1335,6 @@
           spawnPunchImpactEffect(tileX, tileY);
           playSfx("gem_pickup", 1.0, 0.8);
           spawnFloatingText(tileX, tileY, ` ${fgItem.name}`, "#fbbf24");
-          onStatusMessage(` Interacted with ${fgItem.name}!`);
           return true;
         }
 
@@ -1286,7 +1345,8 @@
           playPunchSound(tileX, tileY);
         }
         spawnPunchImpactEffect(tileX, tileY);
-        pushUndoSnapshot("Punch Erase");
+        if (!strokeSaved && (fgId || bgId || world.paint?.[idx])) pushUndoSnapshot();
+        strokeSaved = true;
         const erased = eraseTile(tileX, tileY);
         if (erased) {
           render();
@@ -1307,7 +1367,7 @@
           const newVal = (col === null) ? 0 : Number(newItem.id);
           if (targetVal === newVal) return;
 
-          pushUndoSnapshot("Bucket Paint Fill");
+          pushUndoSnapshot();
           const queue = [[startX, startY]];
           const visited = new Uint8Array(world.width * world.height);
 
@@ -1337,7 +1397,7 @@
 
         if (targetVal === newVal) return;
 
-        pushUndoSnapshot("Bucket Fill");
+        pushUndoSnapshot();
         const queue = [[startX, startY]];
         const visited = new Uint8Array(world.width * world.height);
         let filledCount = 0;
@@ -1391,7 +1451,7 @@
         if (item) {
           hotbar[activeHotbarIndex] = item;
           onHotbarChange(hotbar, activeHotbarIndex);
-          onStatusMessage(`Picked: #${item.id} ${item.name}`);
+          onStatusMessage(`${item.name} masuk ke hotbar`);
         }
         return item;
       }
@@ -1535,13 +1595,7 @@
         if (tiles.length === 0) return;
 
         const activeItem = hotbar[activeHotbarIndex];
-        const toolLabel = tool === "line" ? "Draw Line" :
-                          tool === "box" ? "Draw Box" :
-                          tool === "filled_box" ? "Draw Filled Box" :
-                          tool === "circle" ? "Draw Circle" :
-                          tool === "filled_circle" ? "Draw Filled Circle" : "Draw Shape";
-
-        pushUndoSnapshot(toolLabel);
+        pushUndoSnapshot();
 
         let placedCount = 0;
         for (const pt of tiles) {
@@ -1555,7 +1609,6 @@
           playBlockPlacingSfx(endTile.x, endTile.y, activeItem);
           render();
           onWorldChange(world);
-          onStatusMessage(` Placed ${placedCount} blocks with ${toolLabel}`);
         }
       }
 
@@ -1713,7 +1766,12 @@
           ctx.save();
           ctx.globalAlpha = 0.95;
           ctx.imageSmoothingEnabled = true;
-          ctx.drawImage(world.renderOverlayImage, 0, 0, worldW, worldH);
+          const photo = world.renderOverlayImage;
+          const ratio = photo.naturalWidth / photo.naturalHeight;
+          const frame = ratio >= 1.5 && ratio <= 1.7; // official 1700 x 1060 renders carry a 50px border
+          const cropX = frame ? photo.naturalWidth * 50 / 1700 : 0;
+          const cropY = frame ? photo.naturalHeight * 50 / 1060 : 0;
+          ctx.drawImage(photo, cropX, cropY, photo.naturalWidth - cropX * 2, photo.naturalHeight - cropY * 2, 0, 0, worldW, worldH);
           ctx.restore();
         }
 
@@ -2029,9 +2087,9 @@
           ctx.restore();
         }
 
-
-
         ctx.restore(); // Restore dpr scale
+        renderMinimap();
+        notifyState();
       }
 
       function getTileConnectionOffset(item, x, y, layer) {
@@ -2041,40 +2099,12 @@
         const id = Number(item.id);
         const st = Number(item.spread_type) || 0;
 
-        // Use official Growtopia 8-neighbor bitmask solver if spread_type is 2, 5, 3, 14, 7, or 4
-        if (autotileEngine && [2, 5, 3, 14, 7, 4].includes(st)) {
-          const matchAnySolid = (st === 4);
+        // Only the item's own spread type says how it connects. Guessing from the name drew
+        // other items' sprites (Table Lamp came out as a music note).
+        if (autotileEngine && [2, 5, 3, 14, 7, 4, 9].includes(st)) {
+          const matchAnySolid = (st === 4 || st === 9);
           const mask = autotileEngine.computeNeighborMask(layer, world.width, world.height, x, y, id, matchAnySolid);
           return autotileEngine.getTileOffset(item, mask);
-        }
-
-        // Horizontal connectable fallback (tables, couches, desks, platforms)
-        const nameLower = (item.name || "").toLowerCase();
-        const isHorizontalConnectable = (
-          st === 3 ||
-          st === 14 ||
-          nameLower.includes("couch") ||
-          nameLower.includes("table") ||
-          nameLower.includes("platform") ||
-          nameLower.includes("bench") ||
-          nameLower.includes("sofa") ||
-          nameLower.includes("desk") ||
-          nameLower.includes("counter")
-        );
-
-        if (isHorizontalConnectable) {
-          const hasLeft = x > 0 && layer[y * world.width + (x - 1)] === id;
-          const hasRight = x < world.width - 1 && layer[y * world.width + (x + 1)] === id;
-
-          if (!hasLeft && !hasRight) {
-            return { offsetX: 3, offsetY: 0 }; // Standalone single item (1 block)
-          } else if (!hasLeft && hasRight) {
-            return { offsetX: 0, offsetY: 0 }; // Left end
-          } else if (hasLeft && hasRight) {
-            return { offsetX: 1, offsetY: 0 }; // Middle segment
-          } else if (hasLeft && !hasRight) {
-            return { offsetX: 2, offsetY: 0 }; // Right end
-          }
         }
 
         return { offsetX: 0, offsetY: 0 };
@@ -2114,50 +2144,87 @@
         ctx.restore();
       }
 
+      // One pixel per tile, coloured with the average colour of the real sprite.
+      const tileColors = new Map();
+      let minimapBuffer = null;
+
+      function getTileColor(id) {
+        if (tileColors.has(id)) return tileColors.get(id);
+        const item = getItem(id);
+        const img = item && textureCache.get(`tilesheets/${item.texture}`);
+        if (!img || !img.naturalWidth) return [94, 120, 152];
+        const probe = document.createElement("canvas");
+        probe.width = probe.height = 1;
+        const probeCtx = probe.getContext("2d", { willReadFrequently: true });
+        probeCtx.imageSmoothingQuality = "high";
+        const { offsetX, offsetY } = autotile ? autotile.getTileOffset(item, 255) : { offsetX: 0, offsetY: 0 };
+        probeCtx.drawImage(img, (item.tx + offsetX) * TILE_SIZE, (item.ty + offsetY) * TILE_SIZE, TILE_SIZE, TILE_SIZE, 0, 0, 1, 1);
+        const [red, green, blue, alpha] = probeCtx.getImageData(0, 0, 1, 1).data;
+        const color = alpha > 20 ? [red, green, blue] : [94, 120, 152];
+        tileColors.set(id, color);
+        return color;
+      }
+
       function renderMinimap() {
-        if (!minimapCanvas) return;
+        if (!minimapCanvas || !showMinimap || !canvas) return;
         const mCtx = minimapCanvas.getContext("2d");
         const mw = minimapCanvas.width;
         const mh = minimapCanvas.height;
-
-        mCtx.fillStyle = "#090f1b";
-        mCtx.fillRect(0, 0, mw, mh);
-
-        const tileW = mw / world.width;
-        const tileH = mh / world.height;
-
-        for (let y = 0; y < world.height; y++) {
-          for (let x = 0; x < world.width; x++) {
-            const idx = y * world.width + x;
-            const fgId = world.fg[idx];
-            const bgId = world.bg[idx];
-
-            if (fgId > 0) {
-              if (fgId === 8) mCtx.fillStyle = "#334155"; // Bedrock
-              else if (fgId === 2) mCtx.fillStyle = "#7c4a27"; // Dirt
-              else if (fgId === 4) mCtx.fillStyle = "#ef4444"; // Lava
-              else if (fgId === 6) mCtx.fillStyle = "#f59e0b"; // Main Door
-              else if (fgId === 20) mCtx.fillStyle = "#a16207"; // Wood
-              else mCtx.fillStyle = "#38bdf8"; // Other blocks
-              mCtx.fillRect(x * tileW, y * tileH, Math.max(1, tileW), Math.max(1, tileH));
-            } else if (bgId > 0) {
-              if (bgId === 14) mCtx.fillStyle = "#1e293b"; // Cave Background
-              else mCtx.fillStyle = "#0f172a";
-              mCtx.fillRect(x * tileW, y * tileH, Math.max(1, tileW), Math.max(1, tileH));
-            }
-          }
+        if (!minimapBuffer) minimapBuffer = document.createElement("canvas");
+        if (minimapBuffer.width !== world.width || minimapBuffer.height !== world.height) {
+          minimapBuffer.width = world.width;
+          minimapBuffer.height = world.height;
         }
+        const bufferCtx = minimapBuffer.getContext("2d");
+        const pixels = bufferCtx.createImageData(world.width, world.height);
+        for (let i = 0; i < world.fg.length; i++) {
+          const id = world.fg[i] || world.bg[i];
+          if (!id) continue;
+          const color = getTileColor(id);
+          const shade = world.fg[i] ? 1 : 0.6;
+          pixels.data[i * 4] = color[0] * shade;
+          pixels.data[i * 4 + 1] = color[1] * shade;
+          pixels.data[i * 4 + 2] = color[2] * shade;
+          pixels.data[i * 4 + 3] = 255;
+        }
+        bufferCtx.putImageData(pixels, 0, 0);
 
-        // Viewport rectangle indicator on minimap
-        if (canvas) {
-          const visibleX = (-viewport.x / (viewport.zoom * TILE_SIZE)) * tileW;
-          const visibleY = (-viewport.y / (viewport.zoom * TILE_SIZE)) * tileH;
-          const visibleW = (canvas.clientWidth / (viewport.zoom * TILE_SIZE)) * tileW;
-          const visibleH = (canvas.clientHeight / (viewport.zoom * TILE_SIZE)) * tileH;
+        mCtx.clearRect(0, 0, mw, mh);
+        mCtx.imageSmoothingEnabled = false;
+        mCtx.drawImage(minimapBuffer, 0, 0, mw, mh);
 
-          mCtx.strokeStyle = "#38bdf8";
-          mCtx.lineWidth = 1.5;
-          mCtx.strokeRect(visibleX, visibleY, visibleW, visibleH);
+        const scaleX = mw / (world.width * TILE_SIZE);
+        const scaleY = mh / (world.height * TILE_SIZE);
+        if (player.active) {
+          mCtx.fillStyle = "#ffcc4d";
+          mCtx.fillRect((player.x + player.width / 2) * scaleX - 3, (player.y + player.height / 2) * scaleY - 3, 7, 7);
+        }
+        mCtx.strokeStyle = "#5ad1ff";
+        mCtx.lineWidth = 2;
+        mCtx.strokeRect(
+          (-viewport.x / viewport.zoom) * scaleX,
+          (-viewport.y / viewport.zoom) * scaleY,
+          (canvas.clientWidth / viewport.zoom) * scaleX,
+          (canvas.clientHeight / viewport.zoom) * scaleY
+        );
+      }
+
+      function lookAt(worldX, worldY) {
+        viewport.x = canvas.clientWidth / 2 - worldX * viewport.zoom;
+        viewport.y = canvas.clientHeight / 2 - worldY * viewport.zoom;
+        requestRender();
+      }
+
+      // Tiles off screen may not have their tilesheet yet, so an export waits for all of them.
+      async function loadWorldTextures() {
+        const ids = new Set([...world.fg, ...world.bg]);
+        const textures = new Set([...ids].map(id => getItem(id)?.texture).filter(Boolean));
+        await Promise.all([...textures].map(loadTexture));
+        const weather = catalog.getWeatherById(world.weather);
+        if (weather?.file) await loadWeatherImage(weather.file);
+        const deadline = Date.now() + 15000;
+        while ((loadingTextures.size || loadingWeathers.size) && Date.now() < deadline) {
+          await new Promise(resolve => setTimeout(resolve, 60));
         }
       }
 
@@ -2270,7 +2337,7 @@
 
         const suffix = onlySelection ? "selection" : "full";
         const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-        const filename = `${world.name || "World"}-${suffix}-${scale}x-${dateStr}.png`;
+        const filename = `${fileBaseName()}-${suffix}-${scale}x-${dateStr}.png`;
 
         if (typeof offCanvas.toBlob === "function") {
           return new Promise(resolve => {
@@ -2287,28 +2354,10 @@
                   if (document.body && a.parentNode === document.body) document.body.removeChild(a);
                   URL.revokeObjectURL(url);
                 }, 2000);
-                onStatusMessage(`Exported ${filename} (${renderW} × ${renderH} px)!`);
+                onStatusMessage(`${filename} kesimpen (${renderW} × ${renderH} px)`);
                 resolve(url);
               } else {
-                // Fallback to dataURL
-                try {
-                  const dataUrl = offCanvas.toDataURL("image/png");
-                  if (typeof document !== "undefined") {
-                    const a = document.createElement("a");
-                    if (a && a.style) a.style.display = "none";
-                    a.download = filename;
-                    a.href = dataUrl;
-                    if (document.body) document.body.appendChild(a);
-                    a.click();
-                    setTimeout(() => {
-                      if (document.body && a.parentNode === document.body) document.body.removeChild(a);
-                    }, 2000);
-                  }
-                  resolve(dataUrl);
-                } catch(err) {
-                  console.error("Export fallback failed:", err);
-                  resolve(null);
-                }
+                resolve(null); // too large for this browser
               }
             }, "image/png");
           });
@@ -2335,10 +2384,14 @@
         }
       }
 
+      function fileBaseName() {
+        return String(world.name || "World").trim().replace(/[^\w-]+/g, "_") || "World";
+      }
+
       // .DAT format Export (compatible with gt-planner.tommyhub.com)
       function exportToDAT() {
         if (!lzString) {
-          throw new Error("LZString library is required to export .dat format.");
+          throw new Error("Pustaka LZString belum kebuka, coba muat ulang halamannya.");
         }
         const total = world.width * world.height;
         const tileChunks = [];
@@ -2361,7 +2414,7 @@
         }
 
         const weatherObj = catalog.getWeatherById(world.weather);
-        const weatherCode = weatherObj.code || 80;
+        const weatherCode = weatherObj.code ?? 80;
 
         const metaObj = {
           name: world.name || "World",
@@ -2379,7 +2432,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-        a.download = `${world.name || "World"}-${dateStr}.dat`;
+        a.download = `${fileBaseName()}-${dateStr}.dat`;
         a.href = url;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -2388,29 +2441,32 @@
       // .DAT format Import
       function importFromDAT(rawText) {
         if (!lzString) {
-          throw new Error("LZString library is required to import .dat format.");
+          throw new Error("Pustaka LZString belum kebuka, coba muat ulang halamannya.");
         }
         let decompressed = lzString.decompressFromBase64(rawText.trim());
         if (!decompressed) {
           decompressed = lzString.decompress(rawText.trim());
         }
         if (!decompressed || !decompressed.startsWith("GPMAP2|")) {
-          throw new Error("Invalid GPMAP2 World data format.");
+          throw new Error("Ini bukan file .dat dari GT World Planner.");
         }
 
-        const sections = decompressed.split("|");
-        const dims = (sections[1] || "100,60,80").split(",");
-        const width = parseInt(dims[0], 10) || 100;
-        const height = parseInt(dims[1], 10) || 60;
-        const weatherCode = parseInt(dims[2], 10) || 80;
+        // Tile bytes may contain "|" (any id ending in 0x7C), so slice by length, never split.
+        const dimsStart = decompressed.indexOf("|") + 1;
+        const tilesStart = decompressed.indexOf("|", dimsStart) + 1;
+        const [width, height, rawWeather] = decompressed.slice(dimsStart, tilesStart - 1).split(",").map(Number);
+        if (!(width > 0 && height > 0 && width <= 400 && height <= 400)) {
+          throw new Error("Ukuran world di file ini nggak kebaca.");
+        }
+        const weatherCode = Number.isFinite(rawWeather) ? rawWeather : 80;
 
-        const tilesStr = sections[2] || "";
+        const tilesStr = decompressed.slice(tilesStart, tilesStart + width * height * 16);
         let meta = {};
         try {
-          if (sections[3]) meta = JSON.parse(sections[3]);
+          meta = JSON.parse(decompressed.slice(tilesStart + width * height * 16 + 1)) || {};
         } catch {}
 
-        pushUndoSnapshot("Import World");
+        pushUndoSnapshot();
 
         const total = width * height;
         const fg = new Uint16Array(total);
@@ -2447,20 +2503,11 @@
           flags
         };
 
-        // Populate recent hotbar if provided
-        if (Array.isArray(meta.recent)) {
-          meta.recent.forEach((id, idx) => {
-            if (idx < hotbar.length) {
-              hotbar[idx] = getItem(id) || hotbar[idx];
-            }
-          });
-          onHotbarChange(hotbar, activeHotbarIndex);
-        }
-
+        restoreHotbar(meta.recent);
         centerViewport();
         render();
         onWorldChange(world);
-        onStatusMessage(`Loaded world "${world.name}" (${width}x${height}) successfully!`);
+        onStatusMessage(`${world.name} kebuka (${width} × ${height})`);
       }
 
       // JSON format export
@@ -2483,7 +2530,7 @@
         const blob = new Blob([jsonStr], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.download = `${world.name || "World"}.gtworld`;
+        a.download = `${fileBaseName()}.gtworld`;
         a.href = url;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -2492,16 +2539,23 @@
       // JSON format import
       function importFromJSON(jsonStr) {
         const data = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
-        pushUndoSnapshot("Import JSON World");
-
-        const width = data.width || 100;
-        const height = data.height || 60;
+        const width = Number(data?.width);
+        const height = Number(data?.height);
         const total = width * height;
+        if (!(total > 0) || !Array.isArray(data.fg) || data.fg.length < total) {
+          throw new Error("File ini bukan world dari GT World Planner.");
+        }
+        pushUndoSnapshot();
 
-        const fg = new Uint16Array(data.fg || total);
-        const bg = new Uint16Array(data.bg || total);
-        const paint = new Uint16Array(data.paint && data.paint.length ? data.paint : total);
-        const flags = new Uint8Array(data.flags || total);
+        const layer = (Type, values) => {
+          const tiles = new Type(total);
+          if (Array.isArray(values)) tiles.set(values.slice(0, total));
+          return tiles;
+        };
+        const fg = layer(Uint16Array, data.fg);
+        const bg = layer(Uint16Array, data.bg);
+        const paint = layer(Uint16Array, data.paint);
+        const flags = layer(Uint8Array, data.flags);
 
         world = {
           width,
@@ -2515,18 +2569,11 @@
           flags
         };
 
-        if (Array.isArray(data.hotbar)) {
-          data.hotbar.forEach((id, idx) => {
-            if (idx < hotbar.length) {
-              hotbar[idx] = getItem(id) || hotbar[idx];
-            }
-          });
-          onHotbarChange(hotbar, activeHotbarIndex);
-        }
-
+        restoreHotbar(data.hotbar);
         centerViewport();
         render();
         onWorldChange(world);
+        onStatusMessage(`${world.name} kebuka (${width} × ${height})`);
       }
 
       // Resize Canvas buffer to match CSS element size
@@ -2541,6 +2588,14 @@
           canvas.height = Math.floor(h * dpr);
           render();
         }
+      }
+
+      function startSelection(tileX, tileY) {
+        isSelecting = true;
+        selection.active = true;
+        selection.startX = selection.endX = Math.max(0, Math.min(world.width - 1, tileX));
+        selection.startY = selection.endY = Math.max(0, Math.min(world.height - 1, tileY));
+        render();
       }
 
       function setupEventHandlers() {
@@ -2561,7 +2616,8 @@
           const preciseWorldY = (sy - viewport.y) / viewport.zoom;
 
           // Middle click or Spacebar held -> Pan viewport
-          if (event.button === 1 || event.spaceKey || event.shiftKey && event.button === 0 && activeTool === "preview") {
+          if (event.button === 1 || (event.button === 0 && !player.active && (spaceHeld || activeTool === "preview"))) {
+            event.preventDefault();
             isPanning = true;
             panStartX = event.clientX - viewport.x;
             panStartY = event.clientY - viewport.y;
@@ -2572,8 +2628,13 @@
           // Right click -> Erase or cancel
           if (event.button === 2) {
             event.preventDefault();
-            pushUndoSnapshot("Erase Tile");
-            eraseTile(tileX, tileY);
+            if (activeTool === "paste" || activeTool === "select") {
+              setTool("pencil");
+              return;
+            }
+            if (player.active && activeTool === "preview") return;
+            pushUndoSnapshot();
+            if (!eraseTile(tileX, tileY)) undoStack.pop();
             render();
             onWorldChange(world);
             return;
@@ -2590,13 +2651,7 @@
             }
 
             if (activeTool === "select") {
-              isSelecting = true;
-              selection.active = true;
-              selection.startX = tileX;
-              selection.startY = tileY;
-              selection.endX = tileX;
-              selection.endY = tileY;
-              render();
+              startSelection(tileX, tileY);
               return;
             }
 
@@ -2612,7 +2667,7 @@
             }
 
             if (activeTool === "flip") {
-              pushUndoSnapshot("Flip Tile");
+              pushUndoSnapshot();
               flipTile(tileX, tileY);
               return;
             }
@@ -2624,6 +2679,7 @@
 
             if (activeTool === "eraser" || activeTool === "punch") {
               isDrawing = true;
+              strokeSaved = false;
               punchInteract(tileX, tileY, preciseWorldX, preciseWorldY);
               lastDrawTile = { x: tileX, y: tileY };
               return;
@@ -2631,8 +2687,9 @@
 
             if (activeTool === "pencil") {
               isDrawing = true;
-              pushUndoSnapshot("Place Tile");
+              pushUndoSnapshot();
               const activeItem = hotbar[activeHotbarIndex];
+              if (player.active) triggerPlayerPlace(tileX, tileY);
               setTile(tileX, tileY, activeItem);
               lastDrawTile = { x: tileX, y: tileY };
               render();
@@ -2661,7 +2718,12 @@
           return Math.sqrt(dx * dx + dy * dy);
         }
 
+        let touchStrokeAt = 0; // a pinch starts as one finger, so its first tile is taken back
+
         canvas.addEventListener("touchstart", event => {
+          event.preventDefault(); // or the browser repeats every tap as a mouse click
+          document.activeElement?.blur?.();
+          hoveredTile = { x: -1, y: -1 };
           if (event.touches.length === 1) {
             const t = event.touches[0];
             const { tileX, tileY } = screenToWorldTile(t.clientX, t.clientY);
@@ -2671,13 +2733,11 @@
             const preciseWorldX = (sx - viewport.x) / viewport.zoom;
             const preciseWorldY = (sy - viewport.y) / viewport.zoom;
 
+            touchStrokeAt = Date.now();
+            strokeSaved = false;
+
             if (player.active) {
-              if (activeTool === "preview" || event.shiftKey) {
-                isTouchPanning = true;
-                touchPanStartX = t.clientX - viewport.x;
-                touchPanStartY = t.clientY - viewport.y;
-                return;
-              }
+              if (activeTool === "preview") return;
 
               if (tileX >= 0 && tileX < world.width && tileY >= 0 && tileY < world.height) {
                 if (activeTool === "picker") {
@@ -2685,22 +2745,19 @@
                 } else if (activeTool === "bucket") {
                   floodFill(tileX, tileY, hotbar[activeHotbarIndex]);
                 } else if (activeTool === "flip") {
-                  pushUndoSnapshot("Flip Tile");
+                  pushUndoSnapshot();
                   flipTile(tileX, tileY);
                 } else if (activeTool === "select") {
-                  isSelecting = true;
-                  selection.active = true;
-                  selection.startX = tileX; selection.startY = tileY;
-                  selection.endX = tileX; selection.endY = tileY;
-                  render();
+                  startSelection(tileX, tileY);
                 } else if (activeTool === "eraser" || activeTool === "punch") {
                   isTouchDrawing = true;
+                  strokeOnTouch = true;
                   punchInteract(tileX, tileY, preciseWorldX, preciseWorldY);
                   lastDrawTile = { x: tileX, y: tileY };
                 } else {
                   // Default to pencil (Place Tile)
                   isTouchDrawing = true;
-                  pushUndoSnapshot("Place Tile");
+                  pushUndoSnapshot();
                   triggerPlayerPlace(tileX, tileY);
                   setTile(tileX, tileY, hotbar[activeHotbarIndex]);
                   lastDrawTile = { x: tileX, y: tileY };
@@ -2726,34 +2783,42 @@
                 requestRender();
               } else if (activeTool === "pencil") {
                 isTouchDrawing = true;
-                pushUndoSnapshot("Place Tile");
+                pushUndoSnapshot();
                 setTile(tileX, tileY, hotbar[activeHotbarIndex]);
                 lastDrawTile = { x: tileX, y: tileY };
                 render();
                 onWorldChange(world);
               } else if (activeTool === "eraser" || activeTool === "punch") {
                 isTouchDrawing = true;
+                strokeOnTouch = true;
                 punchInteract(tileX, tileY, preciseWorldX, preciseWorldY);
                 lastDrawTile = { x: tileX, y: tileY };
               } else if (activeTool === "picker") {
                 pickTile(tileX, tileY);
+              } else if (activeTool === "paste") {
+                pasteClipboardAt(tileX, tileY);
               } else if (activeTool === "bucket") {
                 floodFill(tileX, tileY, hotbar[activeHotbarIndex]);
               } else if (activeTool === "flip") {
-                pushUndoSnapshot("Flip Tile");
+                pushUndoSnapshot();
                 flipTile(tileX, tileY);
               } else if (activeTool === "select") {
-                isSelecting = true;
-                selection.active = true;
-                selection.startX = tileX; selection.startY = tileY;
-                selection.endX = tileX; selection.endY = tileY;
-                render();
+                startSelection(tileX, tileY);
               }
             }
           } else if (event.touches.length === 2) {
             // Start Pinch-to-Zoom
+            if (isTouchDrawing && Date.now() - touchStrokeAt < 300) {
+              undo();
+              redoStack.pop();
+            }
+            if (isSelecting) selection.active = false;
             isTouchDrawing = false;
             isTouchPanning = false;
+            isShapeDragging = false;
+            isSelecting = false;
+            shapeStartTile = null;
+            shapeCurrentTile = null;
             const t1 = event.touches[0];
             const t2 = event.touches[1];
             touchStartDist = getTouchDistance(t1, t2);
@@ -2810,6 +2875,13 @@
             if (touchStartDist > 0) {
               const scaleRatio = dist / touchStartDist;
               const nextZoom = Math.max(viewport.minZoom, Math.min(viewport.maxZoom, touchStartZoom * scaleRatio));
+              const rect = canvas.getBoundingClientRect();
+              const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+              const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+              viewport.x += midX - touchMidX;
+              viewport.y += midY - touchMidY;
+              touchMidX = midX;
+              touchMidY = midY;
               
               viewport.x = touchMidX - (touchMidX - viewport.x) * (nextZoom / viewport.zoom);
               viewport.y = touchMidY - (touchMidY - viewport.y) * (nextZoom / viewport.zoom);
@@ -2829,6 +2901,7 @@
             shapeCurrentTile = null;
             requestRender();
           }
+          strokeOnTouch = false;
           if (isTouchDrawing) {
             isTouchDrawing = false;
             lastDrawTile = null;
@@ -2851,7 +2924,6 @@
         });
 
         // Smooth Mouse Wheel Zoom Interpolation
-        let smoothZoomTarget = viewport.zoom;
         let smoothAnchorX = 0;
         let smoothAnchorY = 0;
         let isZoomAnimating = false;
@@ -2904,6 +2976,7 @@
           const minZ = player.active ? 0.35 : 0.15;
           const maxZ = player.active ? 4.5 : 8.0;
           const zoomFactor = event.deltaY < 0 ? 1.18 : 0.84;
+          if (!isZoomAnimating) smoothZoomTarget = viewport.zoom; // the buttons may have moved it
           smoothZoomTarget = Math.max(minZ, Math.min(maxZ, smoothZoomTarget * zoomFactor));
 
           if (!isZoomAnimating) {
@@ -2961,7 +3034,7 @@
           window.addEventListener("mouseup", () => {
             if (isPanning) {
               isPanning = false;
-              canvas.style.cursor = "default";
+              updateCursor();
             }
             if (isShapeDragging) {
               isShapeDragging = false;
@@ -2983,20 +3056,17 @@
           });
 
           // Keyboard Shortcuts (1-9 for Hotbar, B=Box, Shift+B=Filled Box, L=Line, C=Circle, E=Eraser, I=Picker, G=Bucket, S=Select, F=Flip, Z=Undo, Y=Redo)
+          const playTools = { b: "pencil", n: "pencil", e: "eraser", i: "picker", g: "bucket", h: "preview" };
           window.addEventListener("keydown", event => {
             if (["INPUT", "TEXTAREA", "SELECT"].includes(document?.activeElement?.tagName)) return;
+            if (document.querySelector?.("dialog[open]")) return;
 
             const k = event.key.toLowerCase();
-
-            // Global M key shortcut to toggle Mod Mode ON/OFF
-            if (k === "m" && !event.ctrlKey && !event.altKey && !event.metaKey) {
-              event.preventDefault();
-              toggleModeratorMode();
-              return;
-            }
+            const command = event.ctrlKey || event.metaKey;
 
             // Player movement controls (Play Mode)
             if (player.active) {
+              if (command || event.altKey) return;
               if (k === "a" || event.key === "ArrowLeft") {
                 player.keys.left = true;
                 event.preventDefault();
@@ -3009,13 +3079,27 @@
                 event.preventDefault();
               } else if (k === "s" || event.key === "ArrowDown") {
                 player.keys.down = true;
-                if (!player.moderatorMode && !player.isDead) {
+                if (!event.repeat && !player.moderatorMode && !player.isDead) {
                   triggerDodge();
                 }
                 event.preventDefault();
               } else if (k === "r") {
-                respawnPlayer("Respawned at spawn door!");
+                if (!event.repeat) respawnPlayer("Balik ke pintu masuk");
                 event.preventDefault();
+              } else if (k === "m") {
+                if (!event.repeat) toggleModeratorMode();
+                event.preventDefault();
+              } else if (/^[0-9]$/.test(event.key)) {
+                activeHotbarIndex = (Number(event.key) + 9) % 10;
+                onHotbarChange(hotbar, activeHotbarIndex);
+              } else if (playTools[k]) {
+                setTool(playTools[k]);
+              } else if (k === "f") {
+                toggleFlip();
+              } else if (event.key === "+" || event.key === "=") {
+                zoomBy(1.25);
+              } else if (event.key === "-") {
+                zoomBy(0.8);
               } else if (event.key === "Escape" || k === "p") {
                 togglePlayMode(false);
                 event.preventDefault();
@@ -3023,20 +3107,20 @@
               return;
             }
 
-            // Clipboard Shortcuts (Editor Mode)
-            if (event.ctrlKey && event.key.toLowerCase() === "c") {
+            if (command) {
+              const actions = { c: copySelection, x: cutSelection, v: startPasteMode, y: redo, z: event.shiftKey ? redo : undo };
+              if (!actions[k]) return;
               event.preventDefault();
-              copySelection();
+              actions[k]();
               return;
             }
-            if (event.ctrlKey && event.key.toLowerCase() === "x") {
+            if (event.altKey) return;
+
+            if (event.key === " ") {
+              if (["BUTTON", "A", "SUMMARY"].includes(document.activeElement?.tagName)) return;
               event.preventDefault();
-              cutSelection();
-              return;
-            }
-            if (event.ctrlKey && event.key.toLowerCase() === "v") {
-              event.preventDefault();
-              startPasteMode();
+              spaceHeld = true;
+              updateCursor();
               return;
             }
             if ((event.key === "Delete" || event.key === "Backspace") && selection.active) {
@@ -3044,66 +3128,55 @@
               clearSelectionTiles();
               return;
             }
+            if (event.repeat && !["+", "=", "-"].includes(event.key)) return;
 
-            // Number keys 1-9 for Hotbar
-            if (event.key >= "1" && event.key <= "9") {
-              const idx = parseInt(event.key, 10) - 1;
-              if (idx < hotbar.length) {
-                activeHotbarIndex = idx;
-                onHotbarChange(hotbar, activeHotbarIndex);
-                render();
-              }
-            } else if (event.key === "0") {
-              activeHotbarIndex = 9;
+            // Number keys pick a hotbar slot, 0 is the tenth
+            if (/^[0-9]$/.test(event.key)) {
+              activeHotbarIndex = (Number(event.key) + 9) % 10;
               onHotbarChange(hotbar, activeHotbarIndex);
               render();
+              return;
             }
 
-            // Tool Keys
-            const kLow = event.key.toLowerCase();
-            if (kLow === "l" && !event.ctrlKey) {
-              setTool("line");
-            } else if (kLow === "b" && !event.ctrlKey) {
-              if (event.shiftKey) {
-                setTool("filled_box");
-              } else {
-                setTool("box");
-              }
-            } else if (kLow === "c" && !event.ctrlKey) {
-              if (event.shiftKey) {
-                setTool("filled_circle");
-              } else {
-                setTool("circle");
-              }
-            } else if (kLow === "n" && !event.ctrlKey) {
-              setTool("pencil");
-            } else if (kLow === "e" && !event.ctrlKey) {
-              setTool("eraser");
-            } else if (kLow === "i" && !event.ctrlKey) {
-              setTool("picker");
-            } else if (kLow === "g" && !event.ctrlKey) {
-              setTool("bucket");
-            } else if (kLow === "f" && !event.ctrlKey) {
-              isFlipped = !isFlipped;
-              onStatusMessage(`Flipped items: ${isFlipped ? "ON (Flipped)" : "OFF (Normal)"}`);
-              render();
-            } else if (kLow === "p" && !event.ctrlKey) {
-              togglePlayMode();
-            } else if (kLow === "m" && !event.ctrlKey) {
-              toggleMusic();
-            }
+            const toolKeys = {
+              h: "preview", n: "pencil", e: "eraser", i: "picker", g: "bucket", s: "select", l: "line",
+              b: event.shiftKey ? "filled_box" : "box",
+              c: event.shiftKey ? "filled_circle" : "circle"
+            };
+            if (toolKeys[k]) setTool(toolKeys[k]);
+            else if (k === "f") toggleFlip();
+            else if (k === "p") togglePlayMode();
+            else if (k === "m") toggleModeratorMode();
+            else if (event.key === "Escape") setTool("pencil");
+            else if (event.key === "+" || event.key === "=") zoomBy(1.25);
+            else if (event.key === "-") zoomBy(0.8);
+          });
 
-            // Undo / Redo
-            if (event.ctrlKey && event.key.toLowerCase() === "z") {
-              event.preventDefault();
-              undo();
-            } else if ((event.ctrlKey && event.key.toLowerCase() === "y") || (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "z")) {
-              event.preventDefault();
-              redo();
-            }
+          window.addEventListener("blur", () => {
+            spaceHeld = false;
+            player.keys = { left: false, right: false, up: false, down: false, jump: false };
+          });
+
+          minimapCanvas?.addEventListener("pointerdown", event => {
+            const move = moveEvent => {
+              const rect = minimapCanvas.getBoundingClientRect();
+              lookAt(
+                (moveEvent.clientX - rect.left) / rect.width * world.width * TILE_SIZE,
+                (moveEvent.clientY - rect.top) / rect.height * world.height * TILE_SIZE
+              );
+            };
+            if (player.active) return;
+            minimapCanvas.setPointerCapture(event.pointerId);
+            minimapCanvas.addEventListener("pointermove", move);
+            minimapCanvas.addEventListener("pointerup", () => minimapCanvas.removeEventListener("pointermove", move), { once: true });
+            move(event);
           });
 
           window.addEventListener("keyup", event => {
+            if (event.key === " " && spaceHeld) {
+              spaceHeld = false;
+              updateCursor();
+            }
             if (player.active) {
               const k = event.key.toLowerCase();
               if (k === "a" || event.key === "ArrowLeft") player.keys.left = false;
@@ -3119,8 +3192,14 @@
         }
       }
 
+      function updateCursor() {
+        const canPan = !player.active && (spaceHeld || activeTool === "preview");
+        if (canvas?.style) canvas.style.cursor = canPan ? "grab" : "";
+      }
+
       function setTool(toolName) {
         activeTool = toolName;
+        updateCursor();
         if (toolName !== "select") {
           selection.active = false;
         }
@@ -3128,21 +3207,40 @@
         render();
       }
 
+      function toggleFlip() {
+        isFlipped = !isFlipped;
+        render();
+        return isFlipped;
+      }
+
+      function zoomBy(factor) {
+        const width = canvas?.clientWidth || 800;
+        const height = canvas?.clientHeight || 600;
+        const minZoom = player.active ? 0.35 : viewport.minZoom;
+        const maxZoom = player.active ? 4.5 : viewport.maxZoom;
+        const newZoom = Math.max(minZoom, Math.min(maxZoom, viewport.zoom * factor));
+        viewport.x = width / 2 - (width / 2 - viewport.x) * (newZoom / viewport.zoom);
+        viewport.y = height / 2 - (height / 2 - viewport.y) * (newZoom / viewport.zoom);
+        viewport.zoom = newZoom;
+        smoothZoomTarget = newZoom;
+        render();
+      }
+
       function setWeather(weatherId) {
         const wObj = catalog.getWeatherById(weatherId);
         if (wObj) {
-          pushUndoSnapshot("Change Weather");
+          pushUndoSnapshot();
           world.weather = wObj.id;
           world.weatherCode = wObj.code;
           loadWeatherImage(wObj.file).then(() => render());
           onWorldChange(world);
-          onStatusMessage(`Weather set to: ${wObj.name}`);
+          onStatusMessage(`Cuaca jadi ${wObj.name}`);
         }
       }
 
       function clearSelectionTiles() {
         if (!selection.active) return;
-        pushUndoSnapshot("Clear Selection");
+        pushUndoSnapshot();
         const minX = Math.min(selection.startX, selection.endX);
         const maxX = Math.max(selection.startX, selection.endX);
         const minY = Math.min(selection.startY, selection.endY);
@@ -3159,7 +3257,7 @@
 
       function fillSelectionTiles(item) {
         if (!selection.active) return;
-        pushUndoSnapshot("Fill Selection");
+        pushUndoSnapshot();
         const minX = Math.min(selection.startX, selection.endX);
         const maxX = Math.max(selection.startX, selection.endX);
         const minY = Math.min(selection.startY, selection.endY);
@@ -3177,7 +3275,7 @@
       // ── Clipboard System (Copy, Cut, Paste, Mirror) ──
       function copySelection() {
         if (!selection.active) {
-          onStatusMessage("No area selected to copy!");
+          onStatusMessage("Pilih area dulu baru bisa di-copy");
           return false;
         }
         const minX = Math.min(selection.startX, selection.endX);
@@ -3192,6 +3290,7 @@
         clipboard.height = h;
         clipboard.fg = new Uint16Array(total);
         clipboard.bg = new Uint16Array(total);
+        clipboard.paint = new Uint16Array(total);
         clipboard.flags = new Uint8Array(total);
 
         for (let y = 0; y < h; y++) {
@@ -3200,43 +3299,43 @@
             const clipIdx = y * w + x;
             clipboard.fg[clipIdx] = world.fg[worldIdx];
             clipboard.bg[clipIdx] = world.bg[worldIdx];
+            clipboard.paint[clipIdx] = world.paint ? world.paint[worldIdx] : 0;
             clipboard.flags[clipIdx] = world.flags[worldIdx];
           }
         }
 
         clipboard.active = true;
-        onStatusMessage(`Copied ${w} × ${h} selection to clipboard!`);
+        onStatusMessage(`${w} × ${h} blok ke-copy`);
         return true;
       }
 
       function cutSelection() {
         if (!selection.active) {
-          onStatusMessage("No area selected to cut!");
+          onStatusMessage("Pilih area dulu baru bisa di-cut");
           return false;
         }
         copySelection();
-        pushUndoSnapshot("Cut Selection");
         clearSelectionTiles();
-        onStatusMessage("Cut selection to clipboard!");
+        onStatusMessage("Area ke-cut, siap di-paste");
         return true;
       }
 
       function startPasteMode() {
         if (!clipboard.active || !clipboard.fg) {
-          onStatusMessage("Clipboard is empty! Select an area and Copy first.");
+          onStatusMessage("Belum ada yang di-copy");
           return false;
         }
         activeTool = "paste";
         selection.active = false;
         onToolChange("paste");
         render();
-        onStatusMessage(`Click on world map to paste (${clipboard.width} × ${clipboard.height})`);
+        onStatusMessage(`Klik di world buat naruh (${clipboard.width} × ${clipboard.height})`);
         return true;
       }
 
       function pasteClipboardAt(targetX, targetY) {
         if (!clipboard.active || !clipboard.fg) return false;
-        pushUndoSnapshot("Paste Selection");
+        pushUndoSnapshot();
         const w = clipboard.width;
         const h = clipboard.height;
 
@@ -3249,6 +3348,7 @@
               const clipIdx = y * w + x;
               world.fg[worldIdx] = clipboard.fg[clipIdx];
               world.bg[worldIdx] = clipboard.bg[clipIdx];
+              if (world.paint) world.paint[worldIdx] = clipboard.paint[clipIdx];
               world.flags[worldIdx] = clipboard.flags[clipIdx];
             }
           }
@@ -3256,7 +3356,6 @@
 
         render();
         onWorldChange(world);
-        onStatusMessage(`Pasted ${w} × ${h} tiles at (${targetX}, ${targetY})!`);
         return true;
       }
 
@@ -3266,6 +3365,7 @@
         const h = clipboard.height;
         const newFg = new Uint16Array(w * h);
         const newBg = new Uint16Array(w * h);
+        const newPaint = new Uint16Array(w * h);
         const newFlags = new Uint8Array(w * h);
 
         for (let y = 0; y < h; y++) {
@@ -3274,15 +3374,16 @@
             const newIdx = y * w + (w - 1 - x);
             newFg[newIdx] = clipboard.fg[oldIdx];
             newBg[newIdx] = clipboard.bg[oldIdx];
+            newPaint[newIdx] = clipboard.paint[oldIdx];
             newFlags[newIdx] = clipboard.flags[oldIdx] ^ 1;
           }
         }
 
         clipboard.fg = newFg;
         clipboard.bg = newBg;
+        clipboard.paint = newPaint;
         clipboard.flags = newFlags;
         render();
-        onStatusMessage("Mirrored clipboard horizontally!");
       }
 
       function flipClipboardVertical() {
@@ -3291,6 +3392,7 @@
         const h = clipboard.height;
         const newFg = new Uint16Array(w * h);
         const newBg = new Uint16Array(w * h);
+        const newPaint = new Uint16Array(w * h);
         const newFlags = new Uint8Array(w * h);
 
         for (let y = 0; y < h; y++) {
@@ -3299,15 +3401,16 @@
             const newIdx = (h - 1 - y) * w + x;
             newFg[newIdx] = clipboard.fg[oldIdx];
             newBg[newIdx] = clipboard.bg[oldIdx];
+            newPaint[newIdx] = clipboard.paint[oldIdx];
             newFlags[newIdx] = clipboard.flags[oldIdx];
           }
         }
 
         clipboard.fg = newFg;
         clipboard.bg = newBg;
+        clipboard.paint = newPaint;
         clipboard.flags = newFlags;
         render();
-        onStatusMessage("Mirrored clipboard vertically!");
       }
 
       function flipSelectionHorizontal() {
@@ -3436,7 +3539,6 @@
         triggerEntranceAnimation(targetDoor.x * TILE_SIZE + TILE_SIZE / 2, targetDoor.y * TILE_SIZE + TILE_SIZE / 2);
         playSfx("door_open", 1.0, 0.85);
         playSfx("teleport", 1.1, 0.70);
-        onStatusMessage(`Warped through door to (${targetDoor.x}, ${targetDoor.y})!`);
         return true;
       }
 
@@ -3618,7 +3720,7 @@
         };
       }
 
-      function killPlayer(reason = "Ouch! Hit a lethal hazard!") {
+      function killPlayer(reason = "Aduh, kena jebakan!") {
         if (player.isDead || player.moderatorMode || player.respawnInvincible > 0) return;
         player.isDead = true;
         player.deathTimer = 0.85; // 0.85s full cinematic death arc
@@ -3659,8 +3761,11 @@
       }
 
       function togglePlayMode(forceState) {
-        player.active = typeof forceState === "boolean" ? forceState : !player.active;
+        const next = typeof forceState === "boolean" ? forceState : !player.active;
+        if (next === player.active) return player.active;
+        player.active = next;
         if (player.active) {
+          editorView = { x: viewport.x, y: viewport.y, zoom: viewport.zoom };
           const spawn = findSpawnPosition();
           player.respawnX = spawn.x;
           player.respawnY = spawn.y;
@@ -3692,13 +3797,14 @@
             viewport.y = (viewH / 2) - (spawn.y + player.height / 2) * viewport.zoom;
           }
 
-          onStatusMessage("Game Mode Active! WASD/Arrows to run & jump (Double Jump enabled!), R to respawn, ESC to exit.");
         } else {
           activeTool = "pencil";
+          if (editorView) Object.assign(viewport, editorView);
+          smoothZoomTarget = viewport.zoom;
+          updateCursor();
           onToolChange("pencil");
           // Play Game Mode Exit Sound Effect
           playSfx("door_shut", 1.0, 0.8);
-          onStatusMessage("Returned to Builder Mode.");
         }
         render();
         return player.active;
@@ -3718,38 +3824,15 @@
             playSfx("boo_ghost_be_gone", 1.05, 0.80);
             playSfx("already_used", 1.30, 0.70);
           }
-          onStatusMessage("Moderator Mode Active! [NOCLIP & FREE FLY] WASD/Arrows to fly in all directions & pass through blocks! Press M to exit.");
+          onStatusMessage("Mode mod nyala: bisa terbang dan nembus blok");
         } else {
           player.modTransformTimer = 0;
           player.vx = 0;
           player.vy = 0;
           if (player.active) playSfx("switch", 1.1, 0.5);
-          onStatusMessage("Moderator Mode Disabled. Solid block collisions restored. Press M to enter.");
+          onStatusMessage("Mode mod mati");
         }
 
-        if (typeof document !== "undefined" && typeof document.getElementById === "function") {
-          const modBtn = document.getElementById("playmode-mod-btn");
-          if (modBtn) {
-            modBtn.textContent = player.moderatorMode ? "Mod Mode: ON" : "Mod Mode: OFF";
-            modBtn.classList.toggle("active", player.moderatorMode);
-            if (player.moderatorMode) {
-              modBtn.style.borderColor = "#a855f7";
-              modBtn.style.color = "#c084fc";
-              modBtn.style.boxShadow = "0 0 10px rgba(168,85,247,0.5)";
-            } else {
-              modBtn.style.borderColor = "";
-              modBtn.style.color = "";
-              modBtn.style.boxShadow = "";
-            }
-          }
-          const mobileModBtn = document.getElementById("mobile-mod-btn");
-          if (mobileModBtn) {
-            mobileModBtn.classList.toggle("active", player.moderatorMode);
-            mobileModBtn.innerHTML = player.moderatorMode ?
-              '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> <span>MOD: ON</span>' :
-              '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> <span>MOD</span>';
-          }
-        }
         render();
         return player.moderatorMode;
       }
@@ -3804,7 +3887,7 @@
 
           if (player.deathTimer <= 0) {
             player.isDead = false;
-            respawnPlayer("Respawned at spawn door!");
+            respawnPlayer("Balik ke pintu masuk");
           }
           return;
         }
@@ -4424,7 +4507,7 @@
         if (player.x < 0) { player.x = 0; player.vx = 0; }
         if (player.x + player.width > worldPixelW) { player.x = worldPixelW - player.width; player.vx = 0; }
         if (player.y > worldPixelH + 120) {
-          respawnPlayer("Fell into the void!");
+          respawnPlayer("Jatuh ke luar world");
         }
 
         // Continuous Movement, Running & Falling Tracking
@@ -4539,7 +4622,7 @@
             if (!item) continue;
 
             if (isHazardItem(item)) {
-              killPlayer(`Ouch! Hit ${item.name}!`);
+              killPlayer(`Aduh, kena ${item.name}!`);
               return;
             }
 
@@ -4572,7 +4655,7 @@
             if (!item) continue;
 
             if (isHazardItem(item)) {
-              killPlayer(`Ouch! Hit ${item.name}!`);
+              killPlayer(`Aduh, kena ${item.name}!`);
               return;
             }
 
@@ -4826,15 +4909,10 @@
         if (spriteImageCache.has(src)) return spriteImageCache.get(src);
         if (typeof Image === "undefined") return null;
         const img = new Image();
+        spriteImageCache.set(src, img); // kept while it loads, or every frame would ask for it again
         img.crossOrigin = "anonymous";
-        img.onload = () => {
-          spriteImageCache.set(src, img);
-          requestRender();
-        };
+        img.onload = requestRender;
         img.src = src;
-        if (img.complete && img.naturalWidth > 0) {
-          spriteImageCache.set(src, img);
-        }
         return img;
       }
 
@@ -5800,9 +5878,15 @@
               const fistH = 26 * fistScale;
               const armTipX = Math.max(0, armLen - (fistW * 0.55));
 
-              const skinFill = "#c8b69c";
-              const skinDark = "#a3947f";
-              const skinLight = "#dac7aa";
+              // Same shades as the arm sprites, so the stretched arm keeps the chosen skin tone
+              const tone = (player.skinColor || "#ffc3aa").toLowerCase();
+              const { r: toneR, g: toneG, b: toneB } = hexToRgb(tone);
+              const shade = (native, light) => tone === "#ffc3aa"
+                ? native
+                : `rgb(${Math.round(toneR * light)}, ${Math.round(toneG * light)}, ${Math.round(toneB * light)})`;
+              const skinFill = shade("#c8b69c", 0.87);
+              const skinDark = shade("#a3947f", 0.71);
+              const skinLight = shade("#dac7aa", 0.95);
               const skinOutline = "#000000";
 
               if (armTipX > 2) {
@@ -6139,7 +6223,7 @@
           textJitterX = (Math.random() - 0.5) * 1.8;
           textJitterY = (Math.random() - 0.5) * 1.2;
           const glitchSet = "!@#$%^&*<>01R43Y_+-=/~";
-          const baseName = transProg > 0.4 ? "[MOD] Raey" : "Raey";
+          const baseName = transProg > 0.4 ? `[MOD] ${basePlayerName}` : basePlayerName;
           const chars = baseName.split("");
           if (transProg < 0.85 && Math.random() < 0.75) {
             const glitchCount = Math.random() < 0.6 ? 1 : 2;
@@ -6337,7 +6421,7 @@
         coreSounds.forEach(s => {
           const key = `sfx_${s}`;
           if (!audioBufferCache.has(key)) {
-            const ext = (s.endsWith('.ogg') || s.endsWith('.wav') || s.endsWith('.mp3')) ? '' : '.wav';
+            const ext = /\.(ogg|wav|mp3)$/i.test(s) ? '' : '.wav';
             fetch(`audio/${s}${ext}`)
               .then(r => r.arrayBuffer())
               .then(ab => {
@@ -6615,7 +6699,7 @@
             clearInterval(sequencer.timer);
             sequencer.timer = null;
           }
-          onStatusMessage("Music finished playing.");
+          onStatusMessage("Musiknya udah selesai");
         }
         render();
       }
@@ -6629,13 +6713,11 @@
           if (sequencer.timer) clearInterval(sequencer.timer);
           const intervalMs = Math.round(60000 / (sequencer.bpm * 2));
           sequencer.timer = setInterval(stepSequencer, intervalMs);
-          onStatusMessage(`Music Sequencer Playing at ${sequencer.bpm} BPM...`);
         } else {
           if (sequencer.timer) {
             clearInterval(sequencer.timer);
             sequencer.timer = null;
           }
-          onStatusMessage("Music Stopped.");
         }
         render();
         return sequencer.isPlaying;
@@ -6648,7 +6730,7 @@
           const intervalMs = Math.round(60000 / (sequencer.bpm * 2));
           sequencer.timer = setInterval(stepSequencer, intervalMs);
         }
-        onStatusMessage(`BPM set to ${sequencer.bpm}`);
+        render();
       }
 
       // Continuous Game & Physics Loop
@@ -6686,7 +6768,7 @@
           bg: Array.from(world.bg),
           paint: world.paint ? Array.from(world.paint) : [],
           flags: Array.from(world.flags),
-          hotbar: hotbar.filter(Boolean).map(i => Number(i.id))
+          hotbar: hotbar.map((item, idx) => pendingHotbarIds[idx] || Number(item?.id) || 0)
         };
       }
 
@@ -6703,6 +6785,7 @@
         if (!storage) return;
         if (autosaveTimeout) clearTimeout(autosaveTimeout);
         autosaveTimeout = setTimeout(() => {
+          autosaveTimeout = null;
           try {
             const data = serializeWorldState();
             storage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
@@ -6710,6 +6793,14 @@
             console.warn("Autosave failed:", e);
           }
         }, 300);
+      }
+
+      // Leaving the page: write only what the timer had not written yet.
+      function flushAutosave() {
+        if (!autosaveTimeout || autosavePaused) return;
+        clearTimeout(autosaveTimeout);
+        autosaveTimeout = null;
+        saveToLocalStorage();
       }
 
       function saveToLocalStorage() {
@@ -6743,19 +6834,11 @@
             weatherCode: payload.weatherCode || 1,
             fg: new Uint16Array(payload.fg.slice(0, total)),
             bg: new Uint16Array(payload.bg ? payload.bg.slice(0, total) : total),
-            paint: new Uint16Array(payload.paint ? payload.paint.slice(0, total) : total),
+            paint: new Uint16Array(payload.paint?.length ? payload.paint.slice(0, total) : total),
             flags: new Uint8Array(payload.flags ? payload.flags.slice(0, total) : total)
           };
 
-          if (Array.isArray(payload.hotbar)) {
-            payload.hotbar.forEach((id, idx) => {
-              if (idx < hotbar.length && id) {
-                hotbar[idx] = getItem(id) || hotbar[idx];
-              }
-            });
-            onHotbarChange(hotbar, activeHotbarIndex);
-          }
-
+          restoreHotbar(payload.hotbar);
           centerViewport();
           render();
           externalOnWorldChange(world);
@@ -6769,7 +6852,7 @@
       function createCustomWorld(width, height, preset = "standard", name = "World") {
         width = Math.max(10, Math.min(200, parseInt(width, 10) || 100));
         height = Math.max(10, Math.min(200, parseInt(height, 10) || 60));
-        pushUndoSnapshot(`New Custom World (${width}x${height})`);
+        pushUndoSnapshot();
 
         if (preset === "blank") {
           world = catalog.createBlankWorld(width, height);
@@ -6800,11 +6883,11 @@
         centerViewport();
         render();
         onWorldChange(world);
-        onStatusMessage(`Created ${preset} world (${width} × ${height})!`);
+        onStatusMessage(`World baru ${width} × ${height} jadi`);
       }
 
       function loadPreset(presetName) {
-        pushUndoSnapshot(`New ${presetName}`);
+        pushUndoSnapshot();
         if (presetName === "blank") {
           world = catalog.createBlankWorld(world.width, world.height);
         } else if (presetName === "flat") {
@@ -6833,11 +6916,11 @@
         centerViewport();
         render();
         onWorldChange(world);
-        onStatusMessage(`Loaded ${world.name || presetName} template with ${world.weather || 'SUNNY'} weather!`);
+        onStatusMessage(`${world.name || "World"} kebuka`);
       }
 
       function generateMaze(options = {}) {
-        pushUndoSnapshot("Generate Maze");
+        pushUndoSnapshot();
         world = catalog.generateMaze({
           width: options.width || world.width,
           height: options.height || world.height,
@@ -6858,12 +6941,12 @@
         centerViewport();
         render();
         onWorldChange(world);
-        onStatusMessage(` Generated ${world.name} with ${world.weather} weather!`);
+        onStatusMessage(`${world.name} jadi, tekan P buat nyoba`);
         return world;
       }
 
       function generateDungeon(options = {}) {
-        pushUndoSnapshot("Generate Dungeon");
+        pushUndoSnapshot();
         world = catalog.generateDungeon({
           width: options.width || world.width,
           height: options.height || world.height,
@@ -6884,7 +6967,7 @@
         centerViewport();
         render();
         onWorldChange(world);
-        onStatusMessage(` Generated ${world.name} with ${world.weather} weather!`);
+        onStatusMessage(`${world.name} jadi, tekan P buat nyoba`);
         return world;
       }
 
@@ -6900,6 +6983,13 @@
           preloadPunchSounds();
         },
         render,
+        getState,
+        setWorldName: name => {
+          world.name = String(name || "").replace(/[|\\/]/g, "").trim().slice(0, 24) || "World";
+          render();
+          onWorldChange(world);
+        },
+        loadWorldTextures,
         setTool,
         getTool: () => activeTool,
         setWeather,
@@ -6919,11 +7009,7 @@
         },
         getHotbar: () => [...hotbar],
         getActiveHotbarIndex: () => activeHotbarIndex,
-        toggleFlip: () => {
-          isFlipped = !isFlipped;
-          render();
-          return isFlipped;
-        },
+        toggleFlip,
         isFlipped: () => isFlipped,
         toggleGrid: () => {
           showGrid = !showGrid;
@@ -6935,26 +7021,8 @@
           render();
           return showMinimap;
         },
-        zoomIn: () => {
-          const rect = canvas ? canvas.getBoundingClientRect() : { width: 800, height: 600 };
-          const mouseX = (rect.width || 800) / 2;
-          const mouseY = (rect.height || 600) / 2;
-          const newZoom = Math.min(viewport.maxZoom, viewport.zoom * 1.25);
-          viewport.x = mouseX - (mouseX - viewport.x) * (newZoom / viewport.zoom);
-          viewport.y = mouseY - (mouseY - viewport.y) * (newZoom / viewport.zoom);
-          viewport.zoom = newZoom;
-          render();
-        },
-        zoomOut: () => {
-          const rect = canvas ? canvas.getBoundingClientRect() : { width: 800, height: 600 };
-          const mouseX = (rect.width || 800) / 2;
-          const mouseY = (rect.height || 600) / 2;
-          const newZoom = Math.max(viewport.minZoom, viewport.zoom * 0.8);
-          viewport.x = mouseX - (mouseX - viewport.x) * (newZoom / viewport.zoom);
-          viewport.y = mouseY - (mouseY - viewport.y) * (newZoom / viewport.zoom);
-          viewport.zoom = newZoom;
-          render();
-        },
+        zoomIn: () => zoomBy(1.25),
+        zoomOut: () => zoomBy(0.8),
         resetZoom: centerViewport,
         centerViewport,
         resize: resizeCanvas,
@@ -7055,18 +7123,24 @@
         findSpawnPosition,
         toggleMusic,
         setMusicBpm,
+        setMusicLoop: enabled => {
+          sequencer.loop = Boolean(enabled);
+          render();
+        },
+        rewindMusic: () => {
+          sequencer.playheadX = 0;
+          render();
+        },
         getMusicState: () => ({ ...sequencer }),
         setCameraShake: (enabled) => {
           cameraShakeEnabled = Boolean(enabled);
           try { localStorage.setItem("gt_camera_shake_enabled", cameraShakeEnabled ? "true" : "false"); } catch(e) {}
-          onStatusMessage(cameraShakeEnabled ? "Camera Shake: ON" : "Camera Shake: OFF");
           render();
         },
         getCameraShake: () => cameraShakeEnabled,
         setHumanVocalSfx: (enabled) => {
           humanVocalSfxEnabled = Boolean(enabled);
           try { localStorage.setItem("gt_human_vocal_sfx_enabled", humanVocalSfxEnabled ? "true" : "false"); } catch(e) {}
-          onStatusMessage(humanVocalSfxEnabled ? "Human Vocal SFX: ON" : "Human Vocal SFX: OFF");
         },
         getHumanVocalSfx: () => humanVocalSfxEnabled,
                         setPlayerName: (name) => {
@@ -7096,97 +7170,57 @@
         undo,
         redo,
         saveToLocalStorage,
+        flushAutosave,
         loadFromLocalStorage,
         exportToDAT,
         importFromDAT,
         exportToJSON,
         importFromJSON,
         exportToPNG,
-        loadRenderOverlay: (imageUrl, worldName) => {
-          if (!imageUrl) {
-            world.renderOverlayImage = null;
-            render();
-            return;
-          }
-          if (worldName) {
-            world.name = worldName.toUpperCase();
-            if (typeof onWorldChange === 'function') onWorldChange(world);
-          }
+        // Opens a world photo on an empty world. The saved world stays in storage until the first edit.
+        openRenderBlueprint: (worldName, imageUrl) => new Promise((resolve, reject) => {
           const img = new Image();
           img.onload = () => {
-            world.renderOverlayImage = img;
-            render();
-            if (minimapCanvas) renderMinimap();
-            playSfx("magic", 1.0, 0.6);
-            onStatusMessage(`Loaded "${worldName || 'World'}" as background blueprint!`);
+            pushUndoSnapshot();
+            const blank = catalog.createBlankWorld(100, 60);
+            blank.fg.fill(0);
+            blank.bg.fill(0);
+            world = { ...blank, name: String(worldName || "World").toUpperCase(), renderOverlayImage: img };
+            autosavePaused = true;
+            clearTimeout(autosaveTimeout);
+            autosaveTimeout = null;
+            centerViewport();
+            externalOnWorldChange(world);
+            resolve();
           };
+          img.onerror = () => reject(new Error("Fotonya nggak kebuka."));
           img.src = imageUrl;
+        }),
+        removeBlueprint: () => {
+          if (!world.renderOverlayImage) return;
+          pushUndoSnapshot();
+          world.renderOverlayImage = null;
+          render();
+          onWorldChange(world);
         },
         convertBlueprintToBlocks: (options = {}) => {
-          if (!world.renderOverlayImage || !world.renderOverlayImage.complete) {
-            onStatusMessage("No active blueprint render image found to convert!");
-            return null;
+          const image = world.renderOverlayImage;
+          if (!image || !window.GTRenderConverter) return null;
+          pushUndoSnapshot();
+          const result = window.GTRenderConverter.convertRenderToWorldBlocks(image, {
+            width: world.width,
+            height: world.height,
+            ...options
+          });
+          for (let i = 0; i < world.width * world.height; i++) {
+            if (result.fg[i] > 0) world.fg[i] = result.fg[i];
+            if (result.bg[i] > 0) world.bg[i] = result.bg[i];
           }
-          if (typeof window !== "undefined" && window.GTRenderConverter) {
-            pushHistory();
-            const result = window.GTRenderConverter.convertRenderToWorldBlocks(world.renderOverlayImage, {
-              width: world.width,
-              height: world.height,
-              ...options
-            });
-
-            for (let i = 0; i < world.width * world.height; i++) {
-              if (result.fg[i] > 0) world.fg[i] = result.fg[i];
-              if (result.bg[i] > 0) world.bg[i] = result.bg[i];
-            }
-
-            world.renderOverlayImage = null;
-            render();
-            if (minimapCanvas) renderMinimap();
-            playSfx("magic", 1.0, 0.7);
-            onStatusMessage(`Converted ${result.detectedCount.toLocaleString()} blocks into editable tiles!`);
-            return result;
-          }
-          return null;
-        },
-        importFromRender: async (worldNameOrUrl, options = {}) => {
-          if (typeof window !== "undefined" && window.GTRenderConverter) {
-            onStatusMessage("Scanning & converting world render into blocks...");
-            try {
-              pushHistory();
-              const result = await window.GTRenderConverter.convertFromUrl(worldNameOrUrl, {
-                width: world.width,
-                height: world.height,
-                ...options
-              });
-
-              if (!worldNameOrUrl.startsWith('http') && !worldNameOrUrl.startsWith('/')) {
-                world.name = worldNameOrUrl.toUpperCase();
-              }
-
-              // Reset current grid to clear previous cache
-              world.fg.fill(0);
-              world.bg.fill(0);
-
-              // Populate detected real blocks
-              for (let i = 0; i < world.width * world.height; i++) {
-                world.fg[i] = result.fg[i] || 0;
-                world.bg[i] = result.bg[i] || 0;
-              }
-
-              world.renderOverlayImage = null;
-              saveToLocalStorage();
-              render();
-              if (minimapCanvas) renderMinimap();
-              onWorldChange(world);
-              playSfx("magic", 1.0, 0.7);
-              onStatusMessage(`Converted ${result.detectedCount.toLocaleString()} blocks into editable world!`);
-              return result;
-            } catch (err) {
-              console.error("importFromRender error:", err);
-              onStatusMessage("Failed to convert render into blocks.");
-            }
-          }
+          world.renderOverlayImage = null;
+          render();
+          onWorldChange(world);
+          playSfx("magic", 1.0, 0.7);
+          return result;
         },
         hasBlueprintOverlay: () => Boolean(world.renderOverlayImage && world.renderOverlayImage.complete),
         getWorldState: () => world

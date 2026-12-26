@@ -1,13 +1,11 @@
 {
   "duplicate_ids": [],
   "invalid_crops": [],
-  "missing_textures": [
-    400
-  ],
+  "missing_textures": [],
   "summary": {
     "duplicate_count": 0,
     "invalid_crop_count": 0,
-    "missing_texture_count": 1,
+    "missing_texture_count": 0,
     "type_disagreement_count": 43,
     "unresolved_count": 0
   },

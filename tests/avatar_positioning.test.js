@@ -115,3 +115,15 @@ test("reset all returns a fresh empty state", () => {
   );
   assert.deepEqual(positioning.resetAll(populated), positioning.emptyState());
 });
+
+test("drops corrections that were made against the old wrong anchors", () => {
+  const old = JSON.stringify({
+    version: 2,
+    positions: { Hat: { 10: { x: 0, y: 9 } } },
+  });
+  assert.deepEqual(
+    positioning.getOffset(positioning.deserialize(old), "Hat", 10),
+    { x: 0, y: 0 }
+  );
+  assert.match(positioning.STORAGE_KEY, /:v3$/);
+});

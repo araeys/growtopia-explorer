@@ -927,4 +927,77 @@ test("GTWorldPlanner: Mushroom Bouncy Physics & Climbing Vine Platform Behavior"
   assert.strictEqual(engine.isPlayModeActive(), true);
 });
 
+test("GTWorldPlanner: undo brings back world size, name and weather", () => {
+  const engine = planner.createEngine({ canvas: createTestCanvas(), itemsDb, catalog, lzString: LZString });
+  engine.init();
+  engine.setWeather("NIGHT");
+  engine.createCustomWorld(30, 20, "blank", "SMALL");
+  assert.strictEqual(engine.getWorldState().fg.length, 600);
 
+  engine.undo();
+  const world = engine.getWorldState();
+  assert.deepStrictEqual([world.width, world.height, world.fg.length, world.weather], [100, 60, 6000, "NIGHT"]);
+  engine.undo();
+  assert.strictEqual(engine.getWorldState().weather, "SUNNY");
+  engine.redo();
+  engine.redo();
+  assert.deepStrictEqual([engine.getWorldState().width, engine.getWorldState().name], [30, "SMALL"]);
+});
+
+test("GTWorldPlanner: .dat import survives ids whose low byte is a pipe character", () => {
+  const engine = planner.createEngine({ canvas: createTestCanvas(), itemsDb, catalog, lzString: LZString });
+  engine.init();
+  const tile = (fg, bg) => String.fromCharCode(fg & 255, fg >> 8, bg & 255, bg >> 8, ...new Array(12).fill(0));
+  const tiles = Array.from({ length: 100 }, (_, i) => tile(i === 3 ? 380 : 2, i === 5 ? 124 : 14)).join("");
+  engine.importFromDAT(LZString.compressToBase64(`GPMAP2|10,10,0|${tiles}|${JSON.stringify({ name: "PIPES" })}`));
+
+  const world = engine.getWorldState();
+  assert.deepStrictEqual([world.name, world.weather, world.fg[3], world.bg[5], world.fg[99]], ["PIPES", "BLANK", 380, 124, 2]);
+  assert.throws(() => engine.importFromJSON("{}"));
+  assert.throws(() => engine.importFromDAT("bukan world"));
+});
+
+test("GTWorldPlanner: saved hotbar returns even when items load after the world", () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) };
+  try {
+    const first = planner.createEngine({ canvas: createTestCanvas(), itemsDb, catalog, lzString: LZString });
+    first.setHotbarItem(2, itemsDb.find(item => item.id === 242));
+    first.saveToLocalStorage();
+
+    const second = planner.createEngine({ canvas: createTestCanvas(), itemsDb: [], catalog, lzString: LZString });
+    second.loadFromLocalStorage();
+    second.reloadItems(itemsDb);
+    assert.strictEqual(second.getHotbar()[2].id, 242);
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test("GTWorldPlanner: toolbar state follows the engine", () => {
+  const states = [];
+  const engine = planner.createEngine({
+    canvas: createTestCanvas(), itemsDb, catalog, lzString: LZString, onStateChange: state => states.push(state)
+  });
+  engine.init();
+  const zoom = states.at(-1).zoom;
+  engine.zoomIn();
+  assert.ok(states.at(-1).zoom > zoom);
+  engine.toggleFlip();
+  assert.strictEqual(states.at(-1).flipped, true);
+  engine.setMusicLoop(false);
+  assert.strictEqual(engine.getMusicState().loop, false);
+  const count = states.length;
+  engine.render();
+  assert.strictEqual(states.length, count, "an unchanged frame must not notify");
+});
+
+test("GTWorldCatalog: blocks are not locks, and Bedrock can be placed", () => {
+  const byName = name => itemsDb.find(item => item.name === name);
+  assert.strictEqual(byName("Grey Block").category, "Blocks & Building");
+  assert.strictEqual(byName("World Lock").category, "Locks & Keys");
+  assert.strictEqual(catalog.getItemCategoryKey(byName("Grey Block")), "building");
+  assert.strictEqual(catalog.getItemCategoryKey(byName("World Lock")), "lock");
+  assert.strictEqual(catalog.isPlaceableItem(byName("Bedrock")), true);
+  assert.strictEqual(catalog.isPlaceableItem(byName("Gems")), false);
+});

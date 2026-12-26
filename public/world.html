@@ -1554,7 +1554,7 @@
     <button class="world-tool-btn" data-tool="preview" title="Preview Mode (Hide UI)">
       <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
-    <button class="world-tool-btn active" data-tool="pencil" title="Pencil / Build (B)">
+    <button class="world-tool-btn active" data-tool="pencil" title="Pencil / Build (N)">
       <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
     </button>
     <button class="world-tool-btn" data-tool="eraser" title="Punch / Fist (E)">
@@ -1578,7 +1578,7 @@
     <button class="world-tool-btn" data-tool="circle" title="Circle Tool (C / Shift+C)">
       <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="9"/></svg>
     </button>
-    <button class="world-tool-btn" data-tool="select" title="Area Select">
+    <button class="world-tool-btn" data-tool="select" title="Area Select (S)">
       <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" fill="none"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
     </button>
     <button class="world-tool-btn" id="world-flip-btn" title="Flip Block (F)">
@@ -2359,6 +2359,25 @@
 
   let engine;
   try {
+    const modIcon = '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+    let shownState = {};
+    function showEngineState(state) {
+      const before = shownState;
+      shownState = state;
+      const zoomBtn = document.getElementById('zoom-level-btn');
+      if (zoomBtn) zoomBtn.textContent = `${state.zoom}%`;
+      const coords = document.getElementById('world-coords-display');
+      if (coords && state.tileX !== null) coords.textContent = `X: ${state.tileX}, Y: ${state.tileY}`;
+      if (worldSelectionBar) worldSelectionBar.classList.toggle('hidden', state.playing || !state.selectionW);
+      if (state.playing !== Boolean(before.playing)) setTimeout(() => engine.resize(), 50); // the canvas goes full screen
+      if (state.moderator === before.moderator) return;
+      const mobileModBtn = document.getElementById('mobile-mod-btn');
+      if (mobileModBtn) {
+        mobileModBtn.classList.toggle('active', state.moderator);
+        mobileModBtn.innerHTML = `${modIcon} <span>${state.moderator ? 'MOD: ON' : 'MOD'}</span>`;
+      }
+    }
+
     engine = window.GTWorldPlanner.createEngine({
       canvas,
       itemsDb: [],
@@ -2385,26 +2404,9 @@
         if (uiToggleBtn) uiToggleBtn.classList.toggle('hidden', !isPlay);
       },
       onHotbarChange: (hotbar, activeIdx) => renderHotbar(hotbar, activeIdx),
-      onStatusMessage: () => {}
+      onStateChange: showEngineState
     });
     engine.init();
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const importWorld = urlParams.get('import_world') || urlParams.get('import_render');
-
-      if (importWorld) {
-        engine.loadRenderOverlay(`https://s3.amazonaws.com/world.growtopiagame.com/${importWorld.toLowerCase()}.png`, importWorld.toUpperCase());
-      } else {
-        const pendingRender = localStorage.getItem('gt_planner_import_render');
-        if (pendingRender) {
-          const data = JSON.parse(pendingRender);
-          if (data && (data.imageUrl || data.worldName)) {
-            engine.loadRenderOverlay(data.imageUrl || `https://s3.amazonaws.com/world.growtopiagame.com/${data.worldName.toLowerCase()}.png`, data.worldName);
-            localStorage.removeItem('gt_planner_import_render');
-          }
-        }
-      }
-    } catch(_) {}
   } catch(err) {
     console.error('Engine init error:', err);
     loadingOverlay.innerHTML = `<div style="color:#f87171;font-size:16px;padding:20px;text-align:center">
@@ -2650,7 +2652,29 @@
 
   // Restore autosaved world if available
   engine.loadFromLocalStorage();
-  window.addEventListener('beforeunload', () => engine.saveToLocalStorage());
+  window.addEventListener('pagehide', () => engine.flushAutosave());
+
+  // A world photo sent from Render World. It comes through our own proxy, because the image
+  // server sends no CORS headers and a PNG export would fail with its picture on the canvas.
+  (async () => {
+    const params = new URLSearchParams(window.location.search);
+    let worldName = params.get('import_world') || params.get('import_render');
+    try {
+      const pending = JSON.parse(localStorage.getItem('gt_planner_import_render') || 'null');
+      localStorage.removeItem('gt_planner_import_render');
+      worldName = worldName || pending?.worldName;
+    } catch(_) {}
+    if (!worldName) return;
+    history.replaceState(null, '', window.location.pathname); // or a reload would open it again
+    try {
+      const response = await fetch(`/api/render-proxy?world=${encodeURIComponent(worldName)}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await engine.openRenderBlueprint(worldName, URL.createObjectURL(await response.blob()));
+    } catch(err) {
+      console.warn('Render import failed:', err);
+      alert(`Render world ${worldName.toUpperCase()} nggak bisa dibuka. Mungkin belum pernah di-render.`);
+    }
+  })();
 
   // ── Camera Shake Settings Toggle ──
   const shakeMenuItem = document.getElementById('world-menu-camera-shake');
@@ -2970,7 +2994,9 @@
       btn.textContent = 'Rendering...';
     }
     try {
-      await engine.exportToPNG({ onlySelection: renderExportIsSelection, scale: renderExportScale });
+      await engine.loadWorldTextures(); // blocks off screen may not be loaded yet
+      const saved = await engine.exportToPNG({ onlySelection: renderExportIsSelection, scale: renderExportScale });
+      if (!saved) throw new Error('gambarnya kegedean buat browser ini, pilih skala yang lebih kecil.');
     } catch(err) {
       console.error('Render error:', err);
       alert('Gagal render: ' + err.message);
@@ -3073,10 +3099,10 @@
   });
 
   musicLoopBtn?.addEventListener('click', () => {
-    const state = engine.getMusicState();
-    state.loop = !state.loop;
-    musicLoopBtn.classList.toggle('active', state.loop);
-    musicLoopBtn.style.color = state.loop ? '#00e5ff' : '#94a3b8';
+    const loop = !engine.getMusicState().loop;
+    engine.setMusicLoop(loop);
+    musicLoopBtn.classList.toggle('active', loop);
+    musicLoopBtn.style.color = loop ? '#00e5ff' : '#94a3b8';
   });
 
   document.getElementById('music-close-btn')?.addEventListener('click', () => {
@@ -3215,7 +3241,7 @@
           const isFurn = (
             cat === 'Furniture & Doors' ||
             nameLow.includes('couch') || nameLow.includes('table') || nameLow.includes('chair') ||
-            nameLow.includes('bed') || nameLow.includes('shelf') || nameLow.includes('display') ||
+            /\bbeds?\b/.test(nameLow) || nameLow.includes('shelf') || nameLow.includes('display') ||
             nameLow.includes('vending') || nameLow.includes('sign') || nameLow.includes('light') ||
             nameLow.includes('lamp') || nameLow.includes('bench') || nameLow.includes('cabinet') ||
             nameLow.includes('statue') || nameLow.includes('clock') || nameLow.includes('fountain') ||
@@ -3224,10 +3250,10 @@
           );
           if (!isFurn || nameLow.includes('door') || nameLow.includes('portal')) return false;
         } else if (pickerFilter === 'door') {
-          const isDoor = nameLow.includes('door') || nameLow.includes('portal') || nameLow.includes('entrance') || nameLow.includes('gate') || nameLow.includes('passage') || item.action === 13 || item.action === 26 || item.action === 9;
+          const isDoor = nameLow.includes('door') || nameLow.includes('portal') || nameLow.includes('entrance') || /gates?\b/.test(nameLow) && !nameLow.includes('aggregate') || nameLow.includes('passage') || item.action === 13 || item.action === 26 || item.action === 9;
           if (!isDoor) return false;
         } else if (pickerFilter === 'lock') {
-          const isLock = cat === 'Locks & Keys' || nameLow.includes('lock') || nameLow.includes('jammer') || item.action === 3;
+          const isLock = cat === 'Locks & Keys' || /\block\b|jammer/.test(nameLow) || item.action === 3;
           if (!isLock) return false;
         } else if (pickerFilter === 'weather') {
           const isWeather = nameLow.includes('weather machine') || nameLow.includes('weather') || item.action === 81 || item.action === 89 || item.action === 134;
@@ -3379,7 +3405,7 @@
         }
       } else if (w.file) {
         const img = new Image();
-        img.src = `weather/${w.file}`;
+        img.src = `weather/thumbs/${w.file.replace('.png', '.webp')}`; // the full pictures are 56 MB together
         img.onload = () => { tCtx.drawImage(img, 0, 0, 120, 68); };
         img.onerror = () => {
           const grad = tCtx.createLinearGradient(0, 0, 0, 68);
@@ -3407,23 +3433,7 @@
     });
   }
 
-  // ── Keyboard Shortcuts ──
-  document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    const k = e.key.toLowerCase();
-    if (k === 'b') engine.setTool('pencil');
-    else if (k === 'e') engine.setTool('eraser');
-    else if (k === 'i') engine.setTool('picker');
-    else if (k === 'g') engine.setTool('bucket');
-    else if (k === 'f') engine.toggleFlip();
-    else if (k === '+' || k === '=') engine.zoomIn();
-    else if (k === '-') engine.zoomOut();
-    else if (k === '0') engine.resetZoom();
-    else if (e.ctrlKey && k === 'z') { e.preventDefault(); engine.undo(); }
-    else if (e.ctrlKey && (k === 'y' || (e.shiftKey && k === 'z'))) { e.preventDefault(); engine.redo(); }
-    else if (k >= '1' && k <= '9') engine.setActiveHotbarIndex(parseInt(k) - 1);
-  });
-
+  // Keyboard shortcuts live in world_planner.js. A second listener here made Ctrl+Z undo two steps.
 
   // ── On-Screen Virtual Touch Controller Event Binding ──
   const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
@@ -3462,14 +3472,7 @@
 
   document.getElementById('mobile-mod-btn')?.addEventListener('click', (e) => {
     e.preventDefault();
-    const isMod = engine.toggleModeratorMode();
-    const modBtn = document.getElementById('mobile-mod-btn');
-    if (modBtn) {
-      modBtn.classList.toggle('active', isMod);
-      modBtn.innerHTML = isMod ?
-        '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> <span>MOD: ON</span>' :
-        '<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> <span>MOD</span>';
-    }
+    engine.toggleModeratorMode();
   });
 
   document.getElementById('mobile-respawn-btn')?.addEventListener('click', (e) => {
@@ -3933,6 +3936,7 @@
   // Global Button Click Sound Effect (Exclude virtual touch controller keys)
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button, .picker-item, .world-menu-item, .world-tool-btn, .hotbar-slot, .skin-card, .size-preset-btn, .action-btn-pill');
+    if (btn && e.detail > 0) btn.blur(); // or Space would press it again instead of moving the view
     if (btn && !btn.closest('#mobile-touch-controller') && !btn.classList.contains('dpad-btn') && !btn.classList.contains('action-btn-jump')) {
       try {
         const audio = new Audio('audio/click.wav');

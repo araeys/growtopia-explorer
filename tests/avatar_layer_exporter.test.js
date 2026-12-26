@@ -115,6 +115,19 @@ test("builds positioned wearable records in renderer order", () => {
 });
 
 
+test("puts the eyelids behind the head with eye holes", () => {
+  const plan = Exporter.buildExportPlan({
+    canvas: { width: 384, height: 384 },
+    playerOrigin: { x: 32, y: 32 },
+    scale: 4,
+    expressionId: 0,
+    slotConfig: [],
+    equipped: {}
+  });
+  const keys = plan.layers.map(layer => layer.key);
+  const face = ["bola-mata", "pupil", "tutup-mata", "head-bolong", "mulut"];
+  assert.deepEqual(keys.filter(key => face.includes(key)), face);
+});
 
 test("creates safe deterministic wearable slugs", () => {
   assert.equal(
@@ -186,5 +199,60 @@ test("reports the first mismatching rgba byte with layer context", () => {
         "composite-preview"
       ),
     /composite-preview.*byte 1/
+  );
+});
+
+test("exports the part behind the body as its own layer", () => {
+  const mount = { id: 4960, name: "Megalodon", slot: "Feet" };
+  const slot = { key: "Feet", defaultOffset: { x: 0, y: 7 } };
+  const plan = Exporter.buildExportPlan({
+    canvas: { width: 384, height: 384 },
+    playerOrigin: { x: 32, y: 32 },
+    scale: 4,
+    slotConfig: [
+      { ...slot, phase: "behind-base", part: "back" },
+      { ...slot, phase: "wearable", part: "front" },
+    ],
+    equipped: { Feet: mount },
+  });
+
+  const layers = plan.layers.filter(layer => layer.kind === "wearable");
+  assert.deepEqual(layers.map(layer => layer.part), ["back", "front"]);
+  assert.match(layers[0].filename, /-feet-4960-megalodon-back\.png$/);
+  assert.match(layers[1].filename, /-feet-4960-megalodon-front\.png$/);
+  assert.deepEqual(
+    JSON.parse(Exporter.buildLayersMetadata(plan))
+      .layers.filter(layer => layer.kind === "wearable")
+      .map(layer => layer.part),
+    ["back", "front"]
+  );
+});
+
+test("puts hand items over the front arm unless the item says otherwise", () => {
+  const order = (options) =>
+    Exporter.buildExportPlan({
+      canvas: { width: 384, height: 384 },
+      playerOrigin: { x: 32, y: 32 },
+      scale: 4,
+      expressionId: 1,
+      slotConfig: [
+        { key: "Hand", phase: "behind-body", part: "backarm" },
+        { key: "Hand", phase: "hand", part: "main" },
+        { key: "Hand", phase: "front-arm", part: "frontarm" },
+      ],
+      equipped: { Hand: { id: 1, name: "Sword", slot: "Hand" } },
+      ...options,
+    }).layers.map((layer) => layer.part || layer.key);
+
+  assert.deepEqual(order(), [
+    "tangan-kanan", "backarm", "kaki-kiri", "kaki-kanan", "body",
+    "head-utuh", "expression", "tangan-kiri", "frontarm", "main",
+  ]);
+  assert.deepEqual(
+    order({ hideLegs: true, backArmInFront: true, frontArmInFront: true }),
+    [
+      "body", "head-utuh", "expression", "tangan-kanan", "backarm",
+      "main", "tangan-kiri", "frontarm",
+    ]
   );
 });

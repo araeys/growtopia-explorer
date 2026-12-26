@@ -181,7 +181,7 @@
         else if (!hasTop && hasBot) c = 2;// Top tip
         return { offsetX: c, offsetY: r };
       }
-      if (st === 4) {
+      if (st === 4 || st === 9) {
         // Directional Surface Attachment (Spikes, Rocket Thruster, Gargoyle, Tavern Sign)
         // Priority: Floor (Bottom) > Ceiling (Top) > Left Wall > Right Wall > Default (Upright)
         const hasBot   = Boolean(activeMask & BIT_B);

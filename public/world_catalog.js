@@ -64,6 +64,8 @@
     const WEATHERS = Object.freeze([
       { id: "TRANSPARENT", name: " Transparent (No Background)", file: "", code: 999 },
       { id: "EMERALD_CITY", name: "Emerald City", file: "EMERALD_CITY.png", code: 80 },
+      { id: "PARADISE_CITY", name: "Paradise City", file: "PARADISE_CITY.png", code: 64 },
+      { id: "NEW_YEARS_CELEBRATION", name: "New Year's Celebration", file: "NEW_YEARS_CELEBRATION.png", code: 65 },
       { id: "SUNNY", name: "Sunny Sky", file: "SUNNY.png", code: 1 },
       { id: "NIGHT", name: "Night", file: "NIGHT.png", code: 2 },
       { id: "SUNSET", name: "Sunset", file: "SUNSET.png", code: 3 },
@@ -130,10 +132,13 @@
       { id: "BLANK", name: "Nothingness (Black)", file: "BLANK.png", code: 0 }
     ]);
 
+    // Held, eaten or crafted items: fists, gems, consumables, components, fish, artifacts, tokens
+    const NOT_PLACEABLE_ACTIONS = new Set([0, 1, 4, 8, 19, 20, 37, 64, 107, 112, 114, 115, 129]);
+
     function isPlaceableItem(item) {
       if (!item || !item.name || item.id === 0 || !item.texture) return false;
       const name = String(item.name).trim();
-      if (name.startsWith("Item #") || name === "") return false;
+      if (name.startsWith("Item #") || name.startsWith("null_item") || name === "") return false;
 
       // Paint Buckets are always placeable
       if (isPaintItem(item)) return true;
@@ -143,14 +148,12 @@
       const cat = String(item.category || "");
 
       // Exclude Seeds, Wearables/Clothing, and Consumables/Currencies
-      if (act === 19 || act === 20 || cat === "Seeds" || cat === "Clothing & Cosmetics" || cat === "Consumables & Currencies") {
+      if (NOT_PLACEABLE_ACTIONS.has(act) || cat === "Seeds" || cat === "Clothing & Cosmetics" || cat === "Consumables & Currencies") {
         return false;
       }
       if (tex.startsWith("player_") || tex.includes("player_cosmetics") || tex.includes("player_feet") || tex.includes("player_shirt") || tex.includes("player_hair") || tex.includes("player_hat") || tex.includes("player_faceitem") || tex.includes("player_back") || tex.includes("player_eyes") || tex.includes("player_chest")) {
         return false;
       }
-      if (act === 1 || act === 4) return false;
-
       return true;
     }
 
@@ -191,7 +194,7 @@
       if (
         action === 1 || action === 2 || action === 26 || action === 43 || action === 84 ||
         action === 104 || action === 105 || action === 106 || action === 142 ||
-        name.includes("door") || name.includes("portal") || name.includes("gate") || name.includes("entrance")
+        name.includes("door") || name.includes("portal") || /(^|\s|hell|sun)gate\b/.test(name) || name.includes("entrance")
       ) {
         return "door";
       }
@@ -199,14 +202,14 @@
       // 4. Signs & Boards (Sign, Pointy Sign, Crappy Sign, Bulletin Board, Checkpoints)
       if (
         action === 4 || action === 10 || action === 27 || action === 34 ||
-        name.includes("sign") || name.includes("bulletin") || name.includes("guestbook") || name.includes("checkpoint")
+        /\bsign\b/.test(name) || name.includes("bulletin") || name.includes("guestbook") || name.includes("checkpoint")
       ) {
         return "sign";
       }
 
       // 5. Platforms & Stairs (Wooden Platform, Ladder, Stairs, Bridges, Climbing Wall)
       if (
-        action === 21 || action === 145 ||
+        action === 145 ||
         name.includes("platform") || name.includes("ladder") || name.includes("stairs") ||
         name.includes("bridge") || name.includes("lattice") || name.includes("bannister")
       ) {
@@ -215,8 +218,8 @@
 
       // 6. Locks, Vending & Machines (WL, DL, Weather Machines, Vending, Generators, Magplant, Gaia, Safe)
       if (
-        [3, 6, 7, 8, 41, 50, 53, 62, 80, 81, 89, 91, 92, 95, 96, 100, 103, 111, 116, 117, 123, 125, 130, 134].includes(action) ||
-        name.includes("lock") || name.includes("weather machine") || name.includes("machine") ||
+        [3, 41, 50, 53, 62, 80, 81, 89, 91, 92, 95, 96, 100, 103, 111, 116, 117, 123, 125, 130, 134].includes(action) ||
+        /\block\b/.test(name) || name.includes("weather machine") || name.includes("machine") ||
         name.includes("vending") || name.includes("generator") || name.includes("display") ||
         name.includes("camera") || name.includes("processor") || name.includes("safe") || name.includes("magplant")
       ) {
@@ -235,10 +238,8 @@
       // 8. Furniture & Decorative Items (Tables, Couches, Chairs, Desks, Ovens, Statues, Crops, Beds, Storage)
       if (
         [14, 35, 36, 38, 39, 47, 49, 55, 58, 59, 61, 73, 76, 77, 83, 87, 88, 94, 97, 98, 118, 120, 122, 138, 140].includes(action) ||
-        cat.includes("furniture") || name.includes("chair") || name.includes("table") || name.includes("couch") ||
-        name.includes("bench") || name.includes("desk") || name.includes("shelf") || name.includes("bed") ||
-        name.includes("statue") || name.includes("oven") || name.includes("mannequin") || name.includes("portrait") ||
-        name.includes("box") || name.includes("light") || name.includes("plant") || name.includes("tree")
+        cat.includes("furniture") ||
+        /\b(chairs?|tables?|couch|bench|desk|shelf|bed|statue|oven|mannequin|portrait|box|lights?|plant|tree)\b/.test(name)
       ) {
         return "furniture";
       }

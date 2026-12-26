@@ -18,7 +18,10 @@
         .replace(/^#/, "");
     }
 
-    function filterItems(items, { query = "", slot = "All" } = {}) {
+    function filterItems(
+      items,
+      { query = "", slot = "All", accept = () => true } = {}
+    ) {
       const needle = normalizeQuery(query);
       return (Array.isArray(items) ? items : []).filter(item => {
         const slotMatches = slot === "All" || item.slot === slot;
@@ -26,7 +29,7 @@
           !needle ||
           String(item.id) === needle ||
           String(item.name || "").toLowerCase().includes(needle);
-        return slotMatches && queryMatches;
+        return slotMatches && queryMatches && accept(item);
       });
     }
 

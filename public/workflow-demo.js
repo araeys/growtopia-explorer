@@ -260,15 +260,6 @@
     return canvas;
   }
 
-  function tintExpressionTile(image, sx, sy, sw, sh, colorHex, expressionId) {
-    const canvas = cropTile(image, sx, sy, sw, sh);
-    const ctx = canvas.getContext('2d');
-    const imageData = ctx.getImageData(0, 0, sw, sh);
-    window.AvatarTint.tintExpressionImageData(imageData, colorHex, expressionId);
-    ctx.putImageData(imageData, 0, 0);
-    return canvas;
-  }
-
   function buildAvatarParts() {
     const assets = state.baseAssets;
     const wingProfile = window.GTWearableCatalog.getRenderProfile(state.wing.render_profile);
@@ -293,7 +284,7 @@
       head: tintTile(assets.headBolong || assets.head, 0, 0, TILE, TILE, DEFAULT_SKIN_COLOR),
       mouth: tintTile(assets.mulut, 0, 0, TILE, TILE, DEFAULT_SKIN_COLOR),
       eyeCover: tintTile(assets.tutupMata, 0, 0, TILE, TILE, DEFAULT_SKIN_COLOR),
-      expression: tintExpressionTile(assets.expression, 0, 0, TILE, TILE, DEFAULT_SKIN_COLOR, 0),
+      expression: window.AvatarTint.createFaceTile(assets.expression, 0, 0, DEFAULT_SKIN_COLOR),
       frontHand: tintTile(
         assets.tanganKiri || assets.frontLeftHand,
         0,
@@ -483,9 +474,9 @@
     drawAvatarPart(ctx, parts.body);
     drawAvatarPart(ctx, parts.eyeWhite, headOptions);
     drawAvatarPart(ctx, parts.pupil, headOptions);
+    drawAvatarPart(ctx, parts.eyeCover, headOptions);
     drawAvatarPart(ctx, parts.head, headOptions);
     drawAvatarPart(ctx, parts.mouth, headOptions);
-    drawAvatarPart(ctx, parts.eyeCover, headOptions);
     drawAvatarPart(ctx, parts.expression, headOptions);
     drawAvatarPart(ctx, parts.frontHand, {
       pivotX: 20,

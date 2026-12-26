@@ -9,8 +9,10 @@
 })(
   typeof window !== "undefined" ? window : globalThis,
   function createAvatarPositioning() {
-    const VERSION = 2;
-    const STORAGE_KEY = "gt-set-planner:item-positions:v2";
+    // v3: the default anchors now come from the game, so corrections saved
+    // against the old ones would push items to the wrong place.
+    const VERSION = 3;
+    const STORAGE_KEY = "gt-set-planner:item-positions:v3";
     const MIN_OFFSET = -32;
     const MAX_OFFSET = 32;
 

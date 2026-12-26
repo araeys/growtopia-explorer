@@ -334,3 +334,20 @@ test("changes interval while preserving visible frame and mode", () => {
     { mode: "paused", frame: 2, intervalMs: 250 }
   );
 });
+
+test("keeps playing after a page reload, when the clock starts at zero", () => {
+  const saved = JSON.stringify({
+    version: Sequence.VERSION,
+    items: {
+      7: { mode: "playing", frame: 0, intervalMs: 100, startedAtMs: 90000 },
+      8: { mode: "paused", frame: 2, intervalMs: 100 },
+    },
+  });
+  const state = Sequence.loadState({ getItem: () => saved });
+  const frameOf = (id, nowMs) =>
+    Sequence.getVisibleFrameAtTime(
+      Sequence.getPlayback(state, id, 4), 4, nowMs
+    );
+  assert.equal(frameOf(7, 250), 2);
+  assert.equal(frameOf(8, 250), 2);
+});

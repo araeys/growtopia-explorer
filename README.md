@@ -53,7 +53,7 @@
 
 ## 🌟 Overview
 
-**Growtopia Explorer** is an all-in-one web-based workstation crafted for Growtopia creators, world designers, and pixel artists. It features a complete database of **16,304 items**, interactive sprite extraction, a full 3-pane **Avatar Set Planner Studio** with real-time sequence animation playback, and a full-fledged **2D World Planner** equipped with authentic autotiling connections, cross-compatible `.dat` map parsing, and a live **Parkour Physics Simulator with Moderator Noclip Mode**.
+**Growtopia Explorer** is an all-in-one web-based workstation crafted for Growtopia creators, world designers, and pixel artists. It features a complete database of **16,622 items**, interactive sprite extraction, a full 3-pane **Avatar Set Planner Studio** with real-time sequence animation playback, and a full-fledged **2D World Planner** equipped with authentic autotiling connections, cross-compatible `.dat` map parsing, and a live **Parkour Physics Simulator with Moderator Noclip Mode**.
 
 Built with **100% Vanilla JavaScript** and native web APIs including HTML5 Canvas 2D and Web Audio API, the application runs with zero heavy frontend framework dependency.
 
@@ -64,14 +64,14 @@ Built with **100% Vanilla JavaScript** and native web APIs including HTML5 Canva
 ## ✨ Key Features
 
 ### 1. 🔍 Item Sprite & Asset Explorer
-- **Complete Item Database** with **16,304+ items** extracted from Proton `items.dat` v26 and `.rttex` tilesheets.
+- **Complete Item Database** with **16,622+ items** extracted from Proton `items.dat` v27 and `.rttex` tilesheets.
 - Fast real-time search by item name, numeric ID, action type, and category.
 - Interactive high-resolution pixel-perfect sprite previews and metadata.
 - Animation sequence preview with configurable frame count and playback speed.
 - Export single PNG sprites, animated GIFs, or individual animation frames.
 
 ### 2. 🧍 GT Set Planner / Avatar Studio
-- **4,029+ categorized wearables** across hats, shirts, pants, shoes, wings, face, hand items, artifacts, and more.
+- **4,131+ categorized wearables** across hats, shirts, pants, shoes, wings, face, hand items, artifacts, and more.
 - Live multi-layer character rendering with skin-tone tinting and facial expressions.
 - Layer hierarchy and X/Y offset fine-tuning.
 - Animated wearable sequence playback.
@@ -112,8 +112,8 @@ graph TD
     B --> F[Autotiling & Layer Compositor]
     B --> G[Parkour Physics & Camera]
     C --> H[Synthesizer & Audio Buffer Cache]
-    D --> I[items_db.json / 16,304 Items]
-    D --> J[wearables_manifest.json / 4,029 Wearables]
+    D --> I[items_db.json / 16,622 Items]
+    D --> J[wearables_manifest.json / 4,131 Wearables]
     D --> K[LocalStorage Autosave & DAT Parser]
 ```
 
