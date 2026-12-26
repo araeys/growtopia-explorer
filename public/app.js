@@ -4007,19 +4007,18 @@ function loadTextureImage(texturePath) {
   const promise = new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
-    textureImageCache[texturePath] = img;
-
+    // Only once it is complete: a sheet has a width long before it has all of
+    // its pixels, and whatever is cut out of it then stays blank
     img.onload = () => {
       if (img.naturalWidth > 0) {
+        textureImageCache[texturePath] = img;
         resolve(img);
       } else {
-        delete textureImageCache[texturePath];
         delete textureImagePromises[texturePath];
         reject(new Error(`Texture kosong: ${texturePath}`));
       }
     };
     img.onerror = () => {
-      delete textureImageCache[texturePath];
       delete textureImagePromises[texturePath];
       reject(new Error(`Gagal memuat: ${texturePath}`));
     };

@@ -16,3 +16,29 @@ test("app.js declares every avatar element it uses", () => {
   );
   assert.deepEqual(missing, []);
 });
+
+/* On slow internet a sheet has a width long before it has its pixels. Cutting
+   an item out of it that early left the item invisible until a refresh. */
+test("a sheet counts as loaded only once it is complete", async () => {
+  const source = fs.readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
+  const [loader] = source.match(/function loadTextureImage[\s\S]*?\r?\n}/);
+  const cache = {};
+  let image;
+  class SlowImage {
+    constructor() {
+      image = this;
+      this.naturalWidth = 512;
+      this.complete = false;
+    }
+  }
+  const load = new Function(
+    "textureImageCache", "textureImagePromises", "Image", `return ${loader}`
+  )(cache, {}, SlowImage);
+
+  const loading = load("tilesheets/particles.png");
+  assert.deepEqual(cache, {});
+  image.complete = true;
+  image.onload();
+  assert.equal(await loading, image);
+  assert.equal(cache["tilesheets/particles.png"], image);
+});
