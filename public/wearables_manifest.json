@@ -211,48 +211,6 @@
       "ty": 6
     },
     {
-      "classification_confidence": 0.95,
-      "classification_source": "local_clothing_type",
-      "frames": 1,
-      "has_anim": false,
-      "id": 16264,
-      "name": "`6Immortal Alaskan King Crab Crown``",
-      "randomizable": true,
-      "render_profile": "standard_32",
-      "slot": "Hat",
-      "texture": "player_cosmetics4.png",
-      "tx": 22,
-      "ty": 9
-    },
-    {
-      "classification_confidence": 0.95,
-      "classification_source": "local_clothing_type",
-      "frames": 1,
-      "has_anim": false,
-      "id": 16262,
-      "name": "`6Immortal Da Vinci Wings``",
-      "randomizable": true,
-      "render_profile": "standard_32",
-      "slot": "Back",
-      "texture": "player_cosmetics4.png",
-      "tx": 21,
-      "ty": 9
-    },
-    {
-      "classification_confidence": 0.95,
-      "classification_source": "local_clothing_type",
-      "frames": 1,
-      "has_anim": false,
-      "id": 16258,
-      "name": "`6Immortal Swordfish Sword``",
-      "randomizable": true,
-      "render_profile": "standard_32",
-      "slot": "Hand",
-      "texture": "player_longhanditem4.png",
-      "tx": 5,
-      "ty": 11
-    },
-    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -377,6 +335,90 @@
       "texture": "player_hairhair2.png",
       "tx": 5,
       "ty": 0
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16284,
+      "name": "Adat Body Tattoos",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 15,
+      "ty": 10
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16286,
+      "name": "Adat Face Tattoos",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 14,
+      "ty": 10
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16288,
+      "name": "Adat Headpiece",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 11,
+      "ty": 10
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16290,
+      "name": "Adat Leg Tattoos",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 16,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16292,
+      "name": "Adat Shoulder Wear",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 12,
+      "ty": 10
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16294,
+      "name": "Adat Skirt",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Pants",
+      "texture": "player_cosmetics4.png",
+      "tx": 13,
+      "ty": 10
     },
     {
       "classification_confidence": 1.0,
@@ -2717,6 +2759,20 @@
       "ty": 31
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16490,
+      "name": "ashuex's Cool Caren",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 4,
+      "ty": 14
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -2913,6 +2969,48 @@
       "ty": 15
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16396,
+      "name": "Atom Constructs",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 6,
+      "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16410,
+      "name": "Atom Shorts",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Pants",
+      "texture": "player_cosmetics4.png",
+      "tx": 8,
+      "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16412,
+      "name": "Atom Suit",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 7,
+      "ty": 11
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -2939,6 +3037,20 @@
       "texture": "player_cosmetics3.png",
       "tx": 27,
       "ty": 22
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16492,
+      "name": "Auino's Puppy",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 0,
+      "ty": 14
     },
     {
       "classification_confidence": 1.0,
@@ -3499,6 +3611,20 @@
       "texture": "player_cosmetics1.png",
       "tx": 25,
       "ty": 2
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16612,
+      "name": "Bah Humbug Hat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 27,
+      "ty": 16
     },
     {
       "classification_confidence": 1.0,
@@ -4565,6 +4691,20 @@
       "ty": 5
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16304,
+      "name": "Berserker Claws",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 2,
+      "ty": 11
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -4675,6 +4815,20 @@
       "texture": "player_cosmetics1.png",
       "tx": 31,
       "ty": 3
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16500,
+      "name": "Big Knife Belt",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 8,
+      "ty": 14
     },
     {
       "classification_confidence": 1.0,
@@ -5207,6 +5361,20 @@
       "texture": "player_chestitem.png",
       "tx": 5,
       "ty": 4
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16434,
+      "name": "Blades of Athena",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 8,
+      "ty": 13
     },
     {
       "classification_confidence": 1.0,
@@ -5781,6 +5949,20 @@
       "texture": "player_feet4.png",
       "tx": 2,
       "ty": 2
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16344,
+      "name": "Blue Rose Bowler Hat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 16,
+      "ty": 10
     },
     {
       "classification_confidence": 1.0,
@@ -9255,6 +9437,20 @@
       "ty": 7
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16572,
+      "name": "Cloak of Infinity",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 13,
+      "ty": 14
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -11537,6 +11733,20 @@
       "ty": 5
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16586,
+      "name": "Curse of the Diamond Builder",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 10,
+      "ty": 16
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -13483,6 +13693,20 @@
       "ty": 5
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16278,
+      "name": "Divine Astras",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 8,
+      "ty": 10
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -13649,6 +13873,20 @@
       "texture": "player_feet7.png",
       "tx": 3,
       "ty": 0
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16386,
+      "name": "Domination Armor",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 23,
+      "ty": 12
     },
     {
       "classification_confidence": 1.0,
@@ -14293,6 +14531,20 @@
       "texture": "player_cosmetics3.png",
       "tx": 12,
       "ty": 26
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16394,
+      "name": "Drape Coat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 5,
+      "ty": 11
     },
     {
       "classification_confidence": 1.0,
@@ -16521,6 +16773,48 @@
       "ty": 5
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16372,
+      "name": "Fall Witch's Coat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 29,
+      "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16370,
+      "name": "Fall Witch's Hat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 31,
+      "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16374,
+      "name": "Fall Witch's Pants",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Pants",
+      "texture": "player_cosmetics4.png",
+      "tx": 30,
+      "ty": 11
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -17795,6 +18089,20 @@
       "ty": 2
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16494,
+      "name": "Flamin' Hot Rod",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 12,
+      "ty": 14
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -18607,6 +18915,20 @@
       "ty": 2
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16588,
+      "name": "Frostmourne Sword",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_longhanditem4.png",
+      "tx": 7,
+      "ty": 13
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -18633,6 +18955,20 @@
       "texture": "player_cosmetics1.png",
       "tx": 22,
       "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16590,
+      "name": "Frozen Snowflake Wings",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 12,
+      "ty": 16
     },
     {
       "classification_confidence": 1.0,
@@ -19199,6 +19535,20 @@
       "classification_source": "local_clothing_type",
       "frames": 1,
       "has_anim": false,
+      "id": 16510,
+      "name": "Gator Getter Hat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 7,
+      "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
       "id": 6876,
       "name": "Gauitlet of Elemeits - Tier V",
       "randomizable": true,
@@ -19703,6 +20053,20 @@
       "classification_source": "local_clothing_type",
       "frames": 1,
       "has_anim": false,
+      "id": 16614,
+      "name": "Giant Snowball Head",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 28,
+      "ty": 16
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
       "id": 15788,
       "name": "Giant Turkey Leg",
       "randomizable": true,
@@ -19879,6 +20243,20 @@
       "texture": "player_cosmetics2.png",
       "tx": 1,
       "ty": 1
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16592,
+      "name": "Glacierveil Hair",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 10,
+      "ty": 15
     },
     {
       "classification_confidence": 1.0,
@@ -22807,6 +23185,20 @@
       "ty": 21
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16362,
+      "name": "Halo of Autumn Leaves",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 31,
+      "ty": 10
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -23815,6 +24207,20 @@
       "ty": 0
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16436,
+      "name": "Helmet of Horrors",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 6,
+      "ty": 13
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -24459,6 +24865,20 @@
       "ty": 15
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16346,
+      "name": "Horns of Calamity",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 17,
+      "ty": 10
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -24991,6 +25411,20 @@
       "ty": 23
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16608,
+      "name": "iCZE's Cryvern",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 16,
+      "ty": 16
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -25003,6 +25437,160 @@
       "texture": "player_cosmetics2.png",
       "tx": 0,
       "ty": 28
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16264,
+      "name": "Immortal Alaskan King Crab Crown",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 22,
+      "ty": 9
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16262,
+      "name": "Immortal Da Vinci Wings",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 21,
+      "ty": 9
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16578,
+      "name": "Immortal Giant Eye Head",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 25,
+      "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16574,
+      "name": "Immortal Growboard",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 11,
+      "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16340,
+      "name": "Immortal Night Vision Goggles",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 29,
+      "ty": 10
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 14366,
+      "name": "Immortal Pet Hatchley",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 31,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16426,
+      "name": "Immortal Pickaxe",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 22,
+      "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16432,
+      "name": "Immortal Puppy Leash",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 22,
+      "ty": 12
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16576,
+      "name": "Immortal Razor Wings",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 31,
+      "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16428,
+      "name": "Immortal Sonic Buster Katana",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_longhanditem4.png",
+      "tx": 7,
+      "ty": 12
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16258,
+      "name": "Immortal Swordfish Sword",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_longhanditem4.png",
+      "tx": 5,
+      "ty": 11
     },
     {
       "classification_confidence": 1.0,
@@ -27725,6 +28313,34 @@
       "classification_source": "local_clothing_type",
       "frames": 1,
       "has_anim": false,
+      "id": 16398,
+      "name": "Lightning Nunchucks",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 10,
+      "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16414,
+      "name": "Lightning Nunchucks Mask",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 9,
+      "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
       "id": 11292,
       "name": "Lightning Umbrella",
       "randomizable": true,
@@ -29247,6 +29863,20 @@
       "ty": 15
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16548,
+      "name": "Majestic Wings",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 1,
+      "ty": 15
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -29357,6 +29987,20 @@
       "texture": "player_cosmetics3.png",
       "tx": 4,
       "ty": 6
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16364,
+      "name": "Mantle of Corn",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 30,
+      "ty": 10
     },
     {
       "classification_confidence": 1.0,
@@ -29483,6 +30127,20 @@
       "texture": "player_handitem3.png",
       "tx": 3,
       "ty": 7
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16496,
+      "name": "Marching Band Drum",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 1,
+      "ty": 14
     },
     {
       "classification_confidence": 1.0,
@@ -29889,6 +30547,34 @@
       "texture": "player_feet15.png",
       "tx": 6,
       "ty": 2
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16400,
+      "name": "Mecha Tank",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 2,
+      "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16416,
+      "name": "Mecha Tank's Birds",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 16,
+      "ty": 12
     },
     {
       "classification_confidence": 1.0,
@@ -30393,6 +31079,20 @@
       "texture": "player_longhanditem3.png",
       "tx": 2,
       "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16480,
+      "name": "Mighty Beast",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 8,
+      "ty": 14
     },
     {
       "classification_confidence": 1.0,
@@ -30939,6 +31639,20 @@
       "texture": "player_cosmetics2.png",
       "tx": 12,
       "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16488,
+      "name": "Monkey Plushie",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 29,
+      "ty": 12
     },
     {
       "classification_confidence": 1.0,
@@ -32019,6 +32733,20 @@
       "ty": 5
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16280,
+      "name": "Naga Raja Mantle",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 9,
+      "ty": 10
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -32957,6 +33685,20 @@
       "ty": 19
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16338,
+      "name": "North Wind Bucket Hat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 30,
+      "ty": 9
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -33053,6 +33795,34 @@
       "texture": "player_shirt_monthly1.png",
       "tx": 4,
       "ty": 0
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16456,
+      "name": "Obsessive Partner Shorts",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Pants",
+      "texture": "player_cosmetics4.png",
+      "tx": 18,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16458,
+      "name": "Obsessive Partner Top",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 17,
+      "ty": 13
     },
     {
       "classification_confidence": 1.0,
@@ -33389,6 +34159,20 @@
       "texture": "player_shirt2.png",
       "tx": 4,
       "ty": 4
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16348,
+      "name": "Orca Hood",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 25,
+      "ty": 10
     },
     {
       "classification_confidence": 1.0,
@@ -33969,6 +34753,34 @@
       "classification_source": "local_clothing_type",
       "frames": 1,
       "has_anim": false,
+      "id": 16308,
+      "name": "Parade Leader's Baton",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 25,
+      "ty": 9
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16422,
+      "name": "Paradise Watch",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 9,
+      "ty": 12
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
       "id": 1020,
       "name": "Parasol",
       "randomizable": true,
@@ -33977,6 +34789,34 @@
       "texture": "player_handitem.png",
       "tx": 2,
       "ty": 5
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16418,
+      "name": "Pariah's Mask",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 17,
+      "ty": 12
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16402,
+      "name": "Pariah's Shawl",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 19,
+      "ty": 12
     },
     {
       "classification_confidence": 1.0,
@@ -35097,6 +35937,20 @@
       "texture": "player_cosmetics4.png",
       "tx": 25,
       "ty": 6
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16460,
+      "name": "Pet Cyclops",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 11,
+      "ty": 13
     },
     {
       "classification_confidence": 1.0,
@@ -37465,6 +38319,76 @@
       "ty": 9
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16448,
+      "name": "Pop Zombie Face",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 10,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16450,
+      "name": "Pop Zombie Hair",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 12,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16452,
+      "name": "Pop Zombie Jacket",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 13,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16454,
+      "name": "Pop Zombie Pants",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Pants",
+      "texture": "player_cosmetics4.png",
+      "tx": 14,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16442,
+      "name": "Pop Zombie Shoes",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 18,
+      "ty": 13
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -38639,6 +39563,34 @@
       "texture": "player_handitem4.png",
       "tx": 4,
       "ty": 3
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16462,
+      "name": "Raggedy Dress",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 16,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16464,
+      "name": "Raggedy Hair",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 15,
+      "ty": 13
     },
     {
       "classification_confidence": 1.0,
@@ -40489,6 +41441,20 @@
       "ty": 2
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16214,
+      "name": "Riding Pearl Golem",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 17,
+      "ty": 13
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -40571,6 +41537,20 @@
       "texture": "player_feet16.png",
       "tx": 0,
       "ty": 4
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16268,
+      "name": "Riding Robot",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 11,
+      "ty": 9
     },
     {
       "classification_confidence": 1.0,
@@ -41427,6 +42407,20 @@
       "ty": 1
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16512,
+      "name": "Rollers Hair",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 6,
+      "ty": 14
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -41721,6 +42715,20 @@
       "ty": 8
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16306,
+      "name": "Royal Berserker Claws",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 0,
+      "ty": 11
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -41859,6 +42867,20 @@
       "texture": "player_cosmetics3.png",
       "tx": 25,
       "ty": 30
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16388,
+      "name": "Royal Domination Armor",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 23,
+      "ty": 11
     },
     {
       "classification_confidence": 1.0,
@@ -42005,6 +43027,20 @@
       "classification_source": "local_clothing_type",
       "frames": 1,
       "has_anim": false,
+      "id": 16550,
+      "name": "Royal Majestic Wings",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 1,
+      "ty": 16
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
       "id": 11508,
       "name": "Royal Mask of Toe Dragon",
       "randomizable": true,
@@ -42055,6 +43091,20 @@
       "texture": "player_longhanditem3.png",
       "tx": 4,
       "ty": 11
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16482,
+      "name": "Royal Mighty Beast",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 9,
+      "ty": 14
     },
     {
       "classification_confidence": 0.95,
@@ -42167,6 +43217,20 @@
       "texture": "player_cosmetics2.png",
       "tx": 2,
       "ty": 27
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16270,
+      "name": "Royal Riding Robot",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 12,
+      "ty": 9
     },
     {
       "classification_confidence": 0.95,
@@ -42545,6 +43609,104 @@
       "texture": "player_cosmetics2.png",
       "tx": 1,
       "ty": 5
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16466,
+      "name": "Sad Jester Arms",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 20,
+      "ty": 12
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16468,
+      "name": "Sad Jester Cap",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 19,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16470,
+      "name": "Sad Jester Face",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 23,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16472,
+      "name": "Sad Jester Hair",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 20,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16474,
+      "name": "Sad Jester Shoes",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 10,
+      "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16476,
+      "name": "Sad Jester Shorts",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Pants",
+      "texture": "player_cosmetics4.png",
+      "tx": 21,
+      "ty": 13
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16478,
+      "name": "Sad Jester Suit",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 22,
+      "ty": 13
     },
     {
       "classification_confidence": 1.0,
@@ -44171,6 +45333,20 @@
       "ty": 11
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16366,
+      "name": "Sheep Chariot",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 0,
+      "ty": 14
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -44197,6 +45373,34 @@
       "texture": "player_cosmetics2.png",
       "tx": 13,
       "ty": 0
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16514,
+      "name": "Sheriff Badge",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 10,
+      "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16516,
+      "name": "Sheriff Shirt",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Shirt",
+      "texture": "player_cosmetics4.png",
+      "tx": 9,
+      "ty": 14
     },
     {
       "classification_confidence": 1.0,
@@ -44337,6 +45541,20 @@
       "texture": "player_hairhair.png",
       "tx": 2,
       "ty": 2
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16546,
+      "name": "Shopping Bags",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 11,
+      "ty": 14
     },
     {
       "classification_confidence": 0.95,
@@ -45023,6 +46241,20 @@
       "texture": "player_handitem7.png",
       "tx": 7,
       "ty": 0
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16526,
+      "name": "Slayer7's Nevermore",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 3,
+      "ty": 14
     },
     {
       "classification_confidence": 1.0,
@@ -46413,8 +47645,8 @@
     {
       "classification_confidence": 1.0,
       "classification_source": "override",
-      "frames": 54,
-      "has_anim": true,
+      "frames": 1,
+      "has_anim": false,
       "id": 400,
       "name": "Spatula",
       "randomizable": false,
@@ -46493,6 +47725,20 @@
       "texture": "player_feet12.png",
       "tx": 3,
       "ty": 0
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16524,
+      "name": "Speedy Spender",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Feet",
+      "texture": "player_feet16.png",
+      "tx": 13,
+      "ty": 14
     },
     {
       "classification_confidence": 1.0,
@@ -46577,6 +47823,20 @@
       "texture": "player_longhanditem2.png",
       "tx": 7,
       "ty": 14
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16314,
+      "name": "Spiezels' Galactic Scarf",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 27,
+      "ty": 9
     },
     {
       "classification_confidence": 1.0,
@@ -49243,6 +50503,20 @@
       "classification_source": "local_clothing_type",
       "frames": 1,
       "has_anim": false,
+      "id": 16276,
+      "name": "Super Scouter",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Face",
+      "texture": "player_cosmetics4.png",
+      "tx": 23,
+      "ty": 9
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
       "id": 3844,
       "name": "Super Shirt - Autumn",
       "randomizable": true,
@@ -49461,6 +50735,34 @@
       "texture": "player_handitem7.png",
       "tx": 3,
       "ty": 2
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16404,
+      "name": "Super Stingers",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 7,
+      "ty": 12
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16420,
+      "name": "Super Stingers Belt",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Chest",
+      "texture": "player_cosmetics4.png",
+      "tx": 8,
+      "ty": 12
     },
     {
       "classification_confidence": 1.0,
@@ -50303,6 +51605,20 @@
       "ty": 20
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16316,
+      "name": "swiftpie's Aura-Mantle",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 26,
+      "ty": 9
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -50609,6 +51925,20 @@
       "texture": "player_cosmetics2.png",
       "tx": 4,
       "ty": 20
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16350,
+      "name": "Tanuki Ears",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 26,
+      "ty": 10
     },
     {
       "classification_confidence": 1.0,
@@ -51521,6 +52851,20 @@
       "ty": 1
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16352,
+      "name": "Tied Anime Bun",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 27,
+      "ty": 10
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -51911,6 +53255,20 @@
       "texture": "player_cosmetics1.png",
       "tx": 4,
       "ty": 30
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16444,
+      "name": "Torn Ribbon Wings",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Back",
+      "texture": "player_cosmetics4.png",
+      "tx": 9,
+      "ty": 13
     },
     {
       "classification_confidence": 1.0,
@@ -52541,6 +53899,20 @@
       "texture": "player_handitem6.png",
       "tx": 5,
       "ty": 6
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16610,
+      "name": "turlos' Roseloop",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 17,
+      "ty": 16
     },
     {
       "classification_confidence": 1.0,
@@ -54755,6 +56127,34 @@
       "ty": 3
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16408,
+      "name": "Winged Hair",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 0,
+      "ty": 12
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16424,
+      "name": "Winged Hair Hat",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hat",
+      "texture": "player_cosmetics4.png",
+      "tx": 18,
+      "ty": 12
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -55315,6 +56715,20 @@
       "ty": 1
     },
     {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16354,
+      "name": "Wolf Cut Hair",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hair",
+      "texture": "player_cosmetics4.png",
+      "tx": 28,
+      "ty": 10
+    },
+    {
       "classification_confidence": 1.0,
       "classification_source": "official",
       "frames": 1,
@@ -55705,6 +57119,20 @@
       "texture": "player_shirt2.png",
       "tx": 4,
       "ty": 7
+    },
+    {
+      "classification_confidence": 0.95,
+      "classification_source": "local_clothing_type",
+      "frames": 1,
+      "has_anim": false,
+      "id": 16320,
+      "name": "Xenoso's Nebulafin Leash",
+      "randomizable": true,
+      "render_profile": "standard_32",
+      "slot": "Hand",
+      "texture": "player_cosmetics4.png",
+      "tx": 29,
+      "ty": 9
     },
     {
       "classification_confidence": 1.0,
@@ -56408,21 +57836,21 @@
     }
   ],
   "meta": {
-    "item_count": 4029,
-    "items_dat_version": 26,
-    "local_action20_count": 3983,
+    "item_count": 4131,
+    "items_dat_version": 27,
+    "local_action20_count": 4085,
     "official_count": 3948,
     "slot_counts": {
       "Artifact": 43,
-      "Back": 315,
-      "Chest": 296,
-      "Face": 379,
-      "Feet": 452,
-      "Hair": 335,
-      "Hand": 892,
-      "Hat": 469,
-      "Pants": 294,
-      "Shirt": 554
+      "Back": 328,
+      "Chest": 307,
+      "Face": 387,
+      "Feet": 463,
+      "Hair": 344,
+      "Hand": 912,
+      "Hat": 483,
+      "Pants": 300,
+      "Shirt": 564
     }
   }
 }

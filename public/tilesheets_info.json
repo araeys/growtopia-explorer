@@ -294,6 +294,30 @@
     "item_count": 0
   },
   {
+    "filename": "bg_BN_layer1.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_BN_layer2.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_BN_layer3.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_BN_sky.png",
+    "width": 32,
+    "height": 32,
+    "item_count": 0
+  },
+  {
     "filename": "bg_cin_houses1.png",
     "width": 2048,
     "height": 2048,
@@ -888,6 +912,54 @@
     "item_count": 0
   },
   {
+    "filename": "bg_nye_celebration_layer1.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_nye_celebration_sky.png",
+    "width": 32,
+    "height": 32,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_pc_city.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_pc_island.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_pc_sky.png",
+    "width": 32,
+    "height": 32,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_pc_waves1.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_pc_waves2.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "bg_pc_waves3.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
     "filename": "bg_pp_cityfront1.png",
     "width": 2048,
     "height": 1024,
@@ -1428,6 +1500,12 @@
     "item_count": 0
   },
   {
+    "filename": "cryvern_wing.png",
+    "width": 128,
+    "height": 128,
+    "item_count": 0
+  },
+  {
     "filename": "d_aura.png",
     "width": 256,
     "height": 256,
@@ -1557,7 +1635,7 @@
     "filename": "fish_page1.png",
     "width": 512,
     "height": 512,
-    "item_count": 74
+    "item_count": 76
   },
   {
     "filename": "fisticuffs.png",
@@ -1689,7 +1767,7 @@
     "filename": "gd_page1.png",
     "width": 512,
     "height": 512,
-    "item_count": 167
+    "item_count": 168
   },
   {
     "filename": "gd_page2.png",
@@ -3624,6 +3702,36 @@
     "item_count": 0
   },
   {
+    "filename": "interface/font_century_gothic_0.png",
+    "width": 512,
+    "height": 256,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/font_century_gothic_big_0.png",
+    "width": 1024,
+    "height": 1024,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/font_century_gothic_bigx2_0.png",
+    "width": 1024,
+    "height": 1024,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/font_century_gothicx2_0.png",
+    "width": 512,
+    "height": 512,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/font_ubisoft_sans_0.png",
+    "width": 512,
+    "height": 256,
+    "item_count": 0
+  },
+  {
     "filename": "interface/ftue_buttons.png",
     "width": 256,
     "height": 256,
@@ -4488,6 +4596,12 @@
     "item_count": 0
   },
   {
+    "filename": "interface/large/gui_card_back.png",
+    "width": 512,
+    "height": 512,
+    "item_count": 0
+  },
+  {
     "filename": "interface/large/gui_chat_all.png",
     "width": 64,
     "height": 64,
@@ -4495,6 +4609,30 @@
   },
   {
     "filename": "interface/large/gui_chat_custom.png",
+    "width": 64,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_chat_direction_down.png",
+    "width": 64,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_chat_direction_up.png",
+    "width": 64,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_chat_docked_locked.png",
+    "width": 64,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_chat_float_unlocked.png",
     "width": 64,
     "height": 64,
     "item_count": 0
@@ -5040,6 +5178,24 @@
     "item_count": 0
   },
   {
+    "filename": "interface/large/gui_sales_man_bg.png",
+    "width": 128,
+    "height": 128,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_sales_man_glow.png",
+    "width": 128,
+    "height": 128,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_sales_man_icon.png",
+    "width": 32,
+    "height": 32,
+    "item_count": 0
+  },
+  {
     "filename": "interface/large/gui_scroll.png",
     "width": 256,
     "height": 64,
@@ -5071,6 +5227,12 @@
   },
   {
     "filename": "interface/large/gui_shop_buybanner5.png",
+    "width": 2048,
+    "height": 2048,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_shop_buybanner6.png",
     "width": 2048,
     "height": 2048,
     "item_count": 0
@@ -5144,7 +5306,7 @@
   {
     "filename": "interface/large/gui_shop_grow_pass.png",
     "width": 1024,
-    "height": 512,
+    "height": 256,
     "item_count": 0
   },
   {
@@ -5370,6 +5532,18 @@
     "item_count": 0
   },
   {
+    "filename": "interface/large/gui_store_buy_button_banner.png",
+    "width": 64,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_store_buy_button_overlays1.png",
+    "width": 256,
+    "height": 256,
+    "item_count": 0
+  },
+  {
     "filename": "interface/large/gui_store_growtoken_top.png",
     "width": 256,
     "height": 64,
@@ -5520,7 +5694,19 @@
     "item_count": 0
   },
   {
+    "filename": "interface/large/gui_wrench_ashuex_cool_caren.png",
+    "width": 512,
+    "height": 512,
+    "item_count": 0
+  },
+  {
     "filename": "interface/large/gui_wrench_auction.png",
+    "width": 512,
+    "height": 512,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_wrench_aura_mantle.png",
     "width": 512,
     "height": 512,
     "item_count": 0
@@ -5616,6 +5802,12 @@
     "item_count": 0
   },
   {
+    "filename": "interface/large/gui_wrench_galactic_scarf.png",
+    "width": 512,
+    "height": 512,
+    "item_count": 0
+  },
+  {
     "filename": "interface/large/gui_wrench_ggg_transform.png",
     "width": 512,
     "height": 512,
@@ -5653,6 +5845,12 @@
   },
   {
     "filename": "interface/large/gui_wrench_infa.png",
+    "width": 512,
+    "height": 512,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/gui_wrench_infinity_cloak.png",
     "width": 512,
     "height": 512,
     "item_count": 0
@@ -5947,7 +6145,7 @@
   },
   {
     "filename": "interface/large/main_menu_bg_themed.png",
-    "width": 4096,
+    "width": 2048,
     "height": 1024,
     "item_count": 0
   },
@@ -6109,6 +6307,12 @@
   },
   {
     "filename": "interface/large/social_buttons05.png",
+    "width": 512,
+    "height": 1024,
+    "item_count": 0
+  },
+  {
+    "filename": "interface/large/social_buttons06.png",
     "width": 512,
     "height": 1024,
     "item_count": 0
@@ -8508,6 +8712,12 @@
     "item_count": 0
   },
   {
+    "filename": "particles_large19.png",
+    "width": 1024,
+    "height": 1024,
+    "item_count": 0
+  },
+  {
     "filename": "particles_large2.png",
     "width": 512,
     "height": 512,
@@ -8838,6 +9048,12 @@
     "item_count": 0
   },
   {
+    "filename": "pets/p_apuppy.png",
+    "width": 256,
+    "height": 64,
+    "item_count": 0
+  },
+  {
     "filename": "pets/p_arcno.png",
     "width": 256,
     "height": 32,
@@ -8970,6 +9186,12 @@
     "item_count": 0
   },
   {
+    "filename": "pets/p_coolcaren.png",
+    "width": 256,
+    "height": 64,
+    "item_count": 0
+  },
+  {
     "filename": "pets/p_crad.png",
     "width": 256,
     "height": 32,
@@ -8994,9 +9216,21 @@
     "item_count": 0
   },
   {
+    "filename": "pets/p_cryvern.png",
+    "width": 512,
+    "height": 128,
+    "item_count": 0
+  },
+  {
     "filename": "pets/p_cupcake.png",
     "width": 256,
     "height": 32,
+    "item_count": 0
+  },
+  {
+    "filename": "pets/p_cyclops.png",
+    "width": 256,
+    "height": 64,
     "item_count": 0
   },
   {
@@ -9187,6 +9421,12 @@
   },
   {
     "filename": "pets/p_hatchley.png",
+    "width": 256,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "pets/p_hatchley_immortal.png",
     "width": 256,
     "height": 64,
     "item_count": 0
@@ -9415,6 +9655,18 @@
   },
   {
     "filename": "pets/p_mynke.png",
+    "width": 256,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "pets/p_nebulafin.png",
+    "width": 128,
+    "height": 32,
+    "item_count": 0
+  },
+  {
+    "filename": "pets/p_nevermore.png",
     "width": 256,
     "height": 64,
     "item_count": 0
@@ -9691,6 +9943,12 @@
   },
   {
     "filename": "pets/pt_ddgo.png",
+    "width": 256,
+    "height": 64,
+    "item_count": 0
+  },
+  {
+    "filename": "pets/ptdag_immortal.png",
     "width": 256,
     "height": 64,
     "item_count": 0
@@ -10101,7 +10359,7 @@
     "filename": "player_cosmetics4.png",
     "width": 1024,
     "height": 1024,
-    "item_count": 346
+    "item_count": 530
   },
   {
     "filename": "player_cosmetics4_icon.png",
@@ -10305,7 +10563,7 @@
     "filename": "player_feet16.png",
     "width": 1024,
     "height": 1024,
-    "item_count": 340
+    "item_count": 362
   },
   {
     "filename": "player_feet16_icon.png",
@@ -10515,7 +10773,7 @@
     "filename": "player_handitem.png",
     "width": 256,
     "height": 256,
-    "item_count": 111
+    "item_count": 112
   },
   {
     "filename": "player_handitem2.png",
@@ -10773,7 +11031,7 @@
     "filename": "player_longhanditem4.png",
     "width": 512,
     "height": 512,
-    "item_count": 76
+    "item_count": 80
   },
   {
     "filename": "player_longhanditem4_icon.png",
@@ -11523,7 +11781,7 @@
     "filename": "tiles_page1.png",
     "width": 1024,
     "height": 1024,
-    "item_count": 1144
+    "item_count": 1146
   },
   {
     "filename": "tiles_page10.png",
@@ -11553,7 +11811,7 @@
     "filename": "tiles_page14.png",
     "width": 1024,
     "height": 1024,
-    "item_count": 551
+    "item_count": 552
   },
   {
     "filename": "tiles_page15.png",
@@ -11571,13 +11829,13 @@
     "filename": "tiles_page17.png",
     "width": 1024,
     "height": 1024,
-    "item_count": 570
+    "item_count": 636
   },
   {
     "filename": "tiles_page18.png",
     "width": 1024,
     "height": 1024,
-    "item_count": 6
+    "item_count": 48
   },
   {
     "filename": "tiles_page2.png",
@@ -11601,7 +11859,7 @@
     "filename": "tiles_page5.png",
     "width": 512,
     "height": 512,
-    "item_count": 239
+    "item_count": 240
   },
   {
     "filename": "tiles_page6.png",
@@ -11619,19 +11877,19 @@
     "filename": "tiles_page8.png",
     "width": 512,
     "height": 512,
-    "item_count": 252
+    "item_count": 251
   },
   {
     "filename": "tiles_page9.png",
     "width": 512,
     "height": 512,
-    "item_count": 222
+    "item_count": 217
   },
   {
     "filename": "tiles_switch1.png",
     "width": 512,
     "height": 512,
-    "item_count": 0
+    "item_count": 7
   },
   {
     "filename": "transmografication.png",
@@ -11655,7 +11913,7 @@
     "filename": "vilpix.png",
     "width": 256,
     "height": 256,
-    "item_count": 117
+    "item_count": 118
   },
   {
     "filename": "w_cmt.png",
