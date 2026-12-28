@@ -310,9 +310,34 @@ Terang karakternya dikoreksi pake efek Exposure `TERANG TOKOH` di tiap shot.
 
 Di film, benda digambar dari jauh ke deket pake satu titik per benda. AE ngurutin layer 3D dari kedalaman aslinya, jadi hasilnya bisa beda. Solusinya: benda digeser maju ke arah kamera sambil dikecilin dengan rasio yang sama. Di layar gak keliatan berubah, tapi urutannya jadi bener (`tarik()` di `susun.py`).
 
+### Versi ringkas: sedikit comp
+
+Satu comp per shot gampang dicek, tapi capek diedit: project-nya jadi 139 comp. `gabung.py` ngerapiin hasil `susun.py` jadi 23 comp: 5 adegan panjang, satu comp per orang buat seluruh film, dan sisanya set yang dipake bareng.
+
+```powershell
+python -X utf8 ae/gabung.py
+```
+
+```powershell
+python -X utf8 ae/cek_gabung.py
+```
+
+```powershell
+python -X utf8 ae/jadi2.py "../ae/HOLD ON (ringkas).aep"
+```
+
+- **Pembagian adegannya** ada di daftar `ADEGAN` di `gabung.py`. Ganti itu kalo filmnya beda.
+- **Satu kamera per adegan.** Keyframe terakhir tiap shot jadi hold, jadi gak ada gerakan yang nyebrang cut.
+- **Lompatannya setengah frame sebelum cut.** Motion blur ngintip ke antara dua frame. Kalo lompatnya pas di cut, frame pertama shot baru kecampur shot lama.
+- **Layer yang gak kepake di suatu shot** opacity atau intensity-nya 0, bukan dihapus.
+- **Pecahan, debu, dan asap** jadi shy, biar timeline-nya kebaca.
+- **`cek_gabung.py`** nyocokin angka tiap layer sama versi per shot, termasuk di seperempat frame sebelum dan sesudahnya. Harus `masalah 0`.
+
 ### Hasil akhirnya
 
 139 comp, sekitar 5.500 layer, 33 kamera, 361 lampu, 46.909 keyframe, 3 track audio, 0 video, tanpa plugin luar. Pose, timing, dan kameranya ikut data film. Cahaya, kabut, dan blur bikinan AE sendiri, jadi mirip tapi **gak identik per pixel**. Render penuh di 32 bpc kira-kira 4 detik per frame.
+
+Versi ringkasnya: 23 comp, 2.223 layer, 5 kamera, 103 lampu. Di 32 frame yang dibandingin, bedanya sama versi per shot cuma 0,2 sampe 0,7 dari 255.
 
 ---
 
@@ -322,11 +347,13 @@ Di film, benda digambar dari jauh ke deket pake satu titik per benda. AE nguruti
 - **`AfterFX.exe -r` gak ngapa-ngapain kalo AE udah kebuka.** Makanya ada `server.jsx`, skrip yang nungguin kerjaan dari `jalan.sh`.
 - **Kalo kerjaannya gak pernah selesai**, cari jendela dialog yang lagi kebuka di AE.
 - **Tutup project sebelum export PNG ulang** (`bash ae/jalan.sh tutup.jsx`). AE yang baca file setengah jadi bakal macet.
-- **`jadi.py`, `tutup.jsx`, dan `keluar.jsx` nutup project yang lagi kebuka tanpa nyimpen.** Simpen kerjaan kamu dulu.
+- **`jadi.py`, `jadi2.py`, `tutup.jsx`, dan `keluar.jsx` nutup project yang lagi kebuka tanpa nyimpen.** Simpen kerjaan kamu dulu.
 - **Skrip butuh izin nulis file.** Nyalain di Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network.
 - **Easy Levels gak bisa dikasih keyframe lewat skrip.** Pake Exposure.
 - **Nilai di atas putih** bikin warna kepotong waktu di-export. Potong per channel dulu.
 - **Sequence gak selalu mulai dari 0.** Catet nomor awalnya buat Time Remap.
+- **Time Remap udah punya dua keyframe bawaan.** Jadi keyframe ke-1 yang kamu set bukan nomor 1. Cari nomornya dari waktu (`nearestKeyIndex`), jangan dari urutan.
+- **Warna dan posisi cuma punya satu ease**, walaupun nilainya 3 atau 4 angka.
 - **Jangan matiin AE paksa.** Pake `bash ae/jalan.sh keluar.jsx`.
 - **Custom View bukan tampilan film.** Balikin ke Active Camera, baru nilai gambarnya.
 

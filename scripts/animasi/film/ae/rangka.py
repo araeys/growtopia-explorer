@@ -1,6 +1,16 @@
 """The body of somebody as After Effects layers (parts, parents, joints, keyframes). Everything inside one comp, 16 picture px = 1 game px under the layer AKAR"""
 import math,json,numpy as np
-from kunci import halus,tahan,R
+import kunci
+from kunci import tahan,sambung,R
+SEG=None                                                                                       # (frames, [(from, to), ...]): one person over many shots; keys never run across a cut
+def halus(Y,tol,f0=0,n=3):
+    if SEG is None or len(Y)!=SEG[0]: return kunci.halus(Y,tol,f0,n)
+    return sambung([(a,b,kunci.halus(Y[a:b],tol,a,n)) for a,b in SEG[1]])
+def pupil(q,f0):
+    """pupils jump: hold keys, unless they follow something in that shot"""
+    o=lambda a,b,f: (lambda c: [tahan([R(v,1) for v in c[:,j]],f) for j in(0,1)] if len(set(map(tuple,np.round(c,1))))<=8 else [kunci.halus(c[:,j],.3,f) for j in(0,1)])(q[a:b])
+    if SEG is None or len(q)!=SEG[0]: return o(0,len(q),f0)
+    W=[(a,b,o(a,b,a)) for a,b in SEG[1]]; return [sambung([(a,b,v[j]) for a,b,v in W]) for j in(0,1)]
 SIDE={'L':'kiri','R':'kanan'}; SH={'L':(9,18),'R':(24,18)}; EL={'L':(9,22.5),'R':(24,22.5)}; HIP={'L':(11,21),'R':(22,21)}; ANK={'L':(11,28.5),'R':(22,28.5)}; NECK=(16,15.5); WAIST=(16,25); GT=(23.2,22.6); MATA=((12.,18.,14.8),(20.,27.,23.6)); PUPIL={'kecil':(1.25,-.9,-.4),'besar':(3,-.5,-.5)}
 X0,Y0,LB=-14.,-18.,60.                                                                       # the comp shows this square of the card (game px)
 D2=180/math.pi; TR=.12                                                                       # how exact: degrees
@@ -48,8 +58,8 @@ def rig(nm,P,n0,INFO,Rz,judul,f0=0,mode='penuh',air=()):
     L.append(bd); muka=lambda nama,src,**k: lay(nama,src,(16,8),'kepala',**k)
     muka('mata',f'{nm} mata'); k=g('pupil'); w=np.minimum(1,abs(k)); T=np.array([PUPIL['kecil'] if x<0 else PUPIL['besar'] for x in k]); lx,ly=g('look'),g('looky')
     for i in(1,2):
-        a=INFO[f'{nm} pupil{i}']; d=2+(T[:,0]-2)*w; c=(a['x']+1,a['y']+1); lay(f'pupil {i}',f'{nm} pupil{i}',c,'kepala'); e=L[-1]; q=(np.stack([c[0]+lx+T[:,1]*w,c[1]+ly+T[:,2]*w],1)-np.array(O['kepala']))*S; loncat=len(set(map(tuple,np.round(q,1))))<=8
-        e['p']=[tahan([R(v,1) for v in q[:,j]],f0) for j in(0,1)] if loncat else [halus(q[:,j],.3,f0) for j in(0,1)]; e['s']=halus(np.stack([d,d],1)/2*100,1.,f0)
+        a=INFO[f'{nm} pupil{i}']; d=2+(T[:,0]-2)*w; c=(a['x']+1,a['y']+1); lay(f'pupil {i}',f'{nm} pupil{i}',c,'kepala'); e=L[-1]; q=(np.stack([c[0]+lx+T[:,1]*w,c[1]+ly+T[:,2]*w],1)-np.array(O['kepala']))*S
+        e['p']=pupil(q,f0); e['s']=halus(np.stack([d,d],1)/2*100,1.,f0)
     kul=[R(v,4) for v in INFO[nm+' kulit']['warna']]
     for sd,(x0,x1,xm),(e0,e1),s in(('L',MATA[0],(9.5,19.),-1),('R',MATA[1],(19.,27.),1)):               # the lids: skin between the eyes and the head
         k_,pu=g('kelopak'+sd),g('putar'+sd)*s; y=3+5.05*k_+abs(np.tan(pu))*3.6*k_**5; o=O['kepala']; ada=[int(v>.004) if p['kelopak_gbr'] is None else 0 for v,p in zip(k_,P)]

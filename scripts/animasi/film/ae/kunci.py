@@ -46,12 +46,35 @@ def tahan(V,f0=0):
     """a value that jumps: hold keys"""
     if all(v==V[0] for v in V): return V[0]
     return {'h':[[i+f0,V[i]] for i in range(len(V)) if i==0 or V[i]!=V[i-1]]}
+def geser(d,g):
+    """the same keys, g frames later"""
+    if not isinstance(d,dict) or not g: return d
+    return {k:[[q[0]+g,*q[1:]] for q in v] for k,v in d.items()}
+def sambung(W,maju=0):
+    """pieces [(from, to, value or keys), ...] in order of time -> one row of keys that jumps at every seam (fifth number 1 = hold until the next key).
+    maju: how many frames before a piece starts the jump comes (.5 where motion blur looks between the frames)"""
+    if all(not isinstance(v,dict) for _,_,v in W) and all(v==W[0][2] for _,_,v in W): return W[0][2]
+    K=[]
+    for j,(a,b,v) in enumerate(W):
+        nol=lambda x: [0]*len(x) if isinstance(x,list) else 0
+        q=[[a,v,nol(v),nol(v),1]] if not isinstance(v,dict) else [[f,x,nol(x),nol(x),1] for f,x in v['h']] if 'h' in v else [[*k[:4],k[4] if len(k)>4 else 0] for k in v['k']]; q[-1][4]=1
+        if j and maju:
+            if q[0][4]: q[0][0]=a-maju
+            else: q.insert(0,[a-maju,q[0][1],nol(q[0][1]),nol(q[0][1]),1])
+        elif j and q[0][0]>a: q.insert(0,[a,q[0][1],nol(q[0][1]),nol(q[0][1]),1])
+        for k in q:
+            if K and K[-1][4] and k[4] and K[-1][1]==k[1]: continue
+            K.append(k)
+    return {'k':K} if len(K)>1 else K[0][1]
 def nilai(d,f):
     """what After Effects will show at frame f (for checks)"""
     if not isinstance(d,dict): return d
     if 'h' in d: return [v for g,v in d['h'] if g<=f][-1] if f>=d['h'][0][0] else d['h'][0][1]
     K=d['k']
     if f<=K[0][0]: return K[0][1]
-    for (a,y0,_,m0),(b,y1,m1,_) in zip(K,K[1:]):
+    for (a,y0,_,m0,*h),(b,y1,m1,*_) in zip(K,K[1:]):
+        if h and h[0]:
+            if f<b: return y0
+            continue
         if f<=b: n=b-a; u=(f-a)/n; m0,m1=np.array(m0)*n/60,np.array(m1)*n/60; y0,y1=np.array(y0),np.array(y1); return y0+(y1-y0)*u*u*(3-2*u)+m0*u*(1-u)**2-m1*u*u*(1-u)
     return K[-1][1]
