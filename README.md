@@ -149,8 +149,11 @@ growtopia-explorer/
 │   ├── tilesheets/
 │   ├── weather/
 │   └── audio/
+├── scripts/
+│   └── animasi/                       # character rig, film renderer, After Effects converter
 ├── tests/
 ├── docs/
+│   ├── ANIMASI-DAN-AFTER-EFFECTS.md   # how the animation and the .aep export work (Indonesian)
 │   └── live-demo.svg
 ├── vercel.json
 ├── .gitignore

@@ -1,0 +1,17 @@
+# hasil dan bahan: semuanya bisa dibikin ulang, atau punya orang masing-masing
+_cache/
+__pycache__/
+uji/
+/ae/
+/stem/
+/katalog-block/
+/film/sfx/
+/film/suara/kata.json
+*.aep
+*.mp4
+*.mp3
+*.wav
+*.npy
+*.pkl
+*.png
+*.tif

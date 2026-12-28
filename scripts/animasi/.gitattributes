@@ -1,0 +1,2 @@
+# bash di Windows gagal kalo barisnya CRLF
+*.sh text eol=lf
